@@ -34,6 +34,7 @@ from cognitrack.core.calibrator import BaselineCalibrator
 from cognitrack.core.classifier import CognitiveClassifier
 from cognitrack.core.face_mesh_engine import FaceMeshEngine
 from cognitrack.core.feature_extractor import FeatureExtractor
+from cognitrack.core.session_manager import SessionManager, SessionSummary
 from cognitrack.core.temporal_aggregator import TemporalAggregator
 from cognitrack.data_models import (
     CognitiveState,
@@ -43,6 +44,7 @@ from cognitrack.data_models import (
     RawFrameFeatures,
     WindowFeatures,
 )
+from cognitrack.ui.session_summary_dialog import SessionSummaryWindow
 
 
 @dataclass
@@ -66,6 +68,7 @@ class VisionWorker(threading.Thread):
         source_name: str,
         show_mesh: bool,
         privacy_mode: bool,
+        session_manager: Optional[SessionManager] = None,
         target_calib_sec: float = DEFAULT_CALIBRATION_DURATION_SEC,
         target_win_sec: float = DEFAULT_WINDOW_DURATION_SEC,
     ) -> None:
@@ -73,6 +76,7 @@ class VisionWorker(threading.Thread):
         self.source_name = source_name
         self.show_mesh = show_mesh
         self.privacy_mode = privacy_mode
+        self.session_manager = session_manager
         self.running = True
 
         # Pipeline Engines
@@ -199,6 +203,15 @@ class VisionWorker(threading.Thread):
                 is_calibrated=self.calibrator.is_calibrated,
                 is_calibrating=self.calibrator.is_calibrating,
             )
+
+            # Record telemetry point in active session
+            if self.session_manager is not None:
+                self.session_manager.record_frame(
+                    raw=raw,
+                    norm=norm,
+                    window=win,
+                    state_result=state_res,
+                )
 
             # 2. Fast OpenCV Video Rendering (Offloaded from UI thread)
             display_bgr = self._render_frame(frame, lms, norm)
@@ -415,6 +428,11 @@ class CogniTrackApp(ctk.CTk):
         self.geometry("1280x820")
         self.minsize(1100, 720)
 
+        # Session & Analytics Manager
+        self.session_manager = SessionManager(output_dir="reportes_cognitrack")
+        self.session_manager.start_session()
+        self.latest_summary: Optional[SessionSummary] = None
+
         # Worker Thread
         self.worker: Optional[VisionWorker] = None
 
@@ -429,7 +447,7 @@ class CogniTrackApp(ctk.CTk):
         # Handle Window Close Event
         self.protocol("WM_DELETE_WINDOW", self._on_close)
 
-        # Start Video Worker
+        # Start Video Worker (begins capturing data immediately)
         self._start_worker()
 
         # Start UI Tick Loop (60 Hz GUI updates)
@@ -478,15 +496,15 @@ class CogniTrackApp(ctk.CTk):
 
         self.video_label = ctk.CTkLabel(
             self.left_frame,
-            text="Iniciando cámara web...",
+            text="Iniciando cámara web y captura de datos...",
             corner_radius=8,
             fg_color="#09090b",
         )
         self.video_label.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
 
-        # Controls Toolbar
+        # Controls Toolbar (Row 1 of controls)
         controls_frame = ctk.CTkFrame(self.left_frame, corner_radius=8, fg_color="#27272a")
-        controls_frame.grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 10))
+        controls_frame.grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
         controls_frame.grid_columnconfigure((0, 1, 2, 3, 4), weight=1)
 
         self.btn_start_stop = ctk.CTkButton(
@@ -535,6 +553,43 @@ class CogniTrackApp(ctk.CTk):
             font=ctk.CTkFont(size=12),
         )
         chk_priv.grid(row=0, column=4, padx=6, pady=8)
+
+        # Secondary Session Toolbar (Row 2 of controls: Session status & quick report actions)
+        session_toolbar = ctk.CTkFrame(self.left_frame, corner_radius=8, fg_color="#18181b")
+        session_toolbar.grid(row=2, column=0, sticky="ew", padx=10, pady=(0, 10))
+        session_toolbar.grid_columnconfigure(0, weight=1)
+
+        self.lbl_session_status = ctk.CTkLabel(
+            session_toolbar,
+            text="⏱ Sesión: 00:00 | 📊 Registros: 0",
+            font=ctk.CTkFont(size=12, weight="bold"),
+            text_color="#38bdf8",
+        )
+        self.lbl_session_status.grid(row=0, column=0, padx=12, pady=6, sticky="w")
+
+        btn_show_summary = ctk.CTkButton(
+            session_toolbar,
+            text="📊 Estado Final",
+            command=self._show_final_report_dialog,
+            fg_color="#0284c7",
+            hover_color="#0369a1",
+            width=120,
+            height=28,
+            font=ctk.CTkFont(size=11, weight="bold"),
+        )
+        btn_show_summary.grid(row=0, column=1, padx=6, pady=6)
+
+        btn_open_folder = ctk.CTkButton(
+            session_toolbar,
+            text="📁 Reportes CSV",
+            command=self._open_reports_folder,
+            fg_color="#3f3f46",
+            hover_color="#52525b",
+            width=110,
+            height=28,
+            font=ctk.CTkFont(size=11),
+        )
+        btn_open_folder.grid(row=0, column=2, padx=(0, 8), pady=6)
 
         # 3. Right Frame (Telemetry Dashboard)
         right_frame = ctk.CTkScrollableFrame(self, width=420, corner_radius=12, fg_color="#1e1e24")
@@ -692,31 +747,80 @@ class CogniTrackApp(ctk.CTk):
         self.lbl_triggers.grid(row=2, column=0, sticky="w", padx=10, pady=(2, 8))
 
     def _start_worker(self) -> None:
-        """Spawns background vision worker thread."""
+        """Spawns background vision worker thread and resumes data capture."""
         self.is_running = True
+        if not self.session_manager.is_active:
+            self.session_manager.start_session()
+
         self.worker = VisionWorker(
             source_name=self.src_combo.get(),
             show_mesh=self.show_mesh_var.get(),
             privacy_mode=self.privacy_mode_var.get(),
+            session_manager=self.session_manager,
         )
         self.worker.start()
         self.btn_start_stop.configure(text="⏹ Detener", fg_color="#ef4444")
 
-    def _stop_worker(self) -> None:
-        """Terminates background vision worker."""
+    def _stop_worker(self, show_summary_dialog: bool = True) -> None:
+        """Terminates background vision worker, exports session CSV, and displays summary."""
         self.is_running = False
         if self.worker is not None:
             self.worker.stop()
             self.worker = None
+
         self.btn_start_stop.configure(text="▶ Iniciar", fg_color="#22c55e")
         self.fps_label.configure(text="FPS: 0.0 | DETENIDO", text_color="#a1a1aa")
-        self.video_label.configure(image=None, text="Cámara detenida.\nPresiona [▶ Iniciar] para reanudar.")
+
+        # Compute final session summary and export readable CSV
+        summary = self.session_manager.stop_session(auto_export=True)
+        self.latest_summary = summary
+
+        csv_name = Path(summary.csv_export_path).name if summary.csv_export_path else "reporte_cognitrack.csv"
+        self.video_label.configure(
+            image=None,
+            text=(
+                "⏹ CÁMARA DETENIDA\n\n"
+                f"✓ Reporte CSV guardado exitosamente:\n{csv_name}\n\n"
+                f"Duración: {summary.duration_formatted} | Atención Promedio: {summary.avg_attention_score:.0f}%\n"
+                f"Concentrado: {summary.focused_pct:.0f}% | Sobrecarga: {summary.overload_pct:.0f}% | Fatiga: {summary.boredom_pct:.0f}%\n\n"
+                "Presiona [▶ Iniciar] para iniciar una nueva sesión."
+            ),
+        )
+
+        if show_summary_dialog:
+            SessionSummaryWindow(parent=self, summary=summary)
 
     def _toggle_start_stop(self) -> None:
         if self.is_running:
             self._stop_worker()
         else:
             self._start_worker()
+
+    def _show_final_report_dialog(self) -> None:
+        """Shows the final state review dialog for the active or most recent session."""
+        if self.is_running:
+            summary = self.session_manager._compute_summary_locked()
+            SessionSummaryWindow(parent=self, summary=summary)
+        elif self.latest_summary is not None:
+            SessionSummaryWindow(parent=self, summary=self.latest_summary)
+        else:
+            summary = self.session_manager._compute_summary_locked()
+            SessionSummaryWindow(parent=self, summary=summary)
+
+    def _open_reports_folder(self) -> None:
+        """Opens the reports directory in the operating system's file manager."""
+        import subprocess
+        folder = Path("reportes_cognitrack")
+        folder.mkdir(parents=True, exist_ok=True)
+        try:
+            if sys.platform == "win32":
+                os.startfile(str(folder))
+            elif sys.platform == "darwin":
+                subprocess.run(["open", str(folder)], check=False)
+            else:
+                subprocess.run(["xdg-open", str(folder)], check=False)
+        except Exception as e:
+            print(f"[ERROR] No se pudo abrir la carpeta de reportes: {e}", file=sys.stderr)
 
     def _trigger_recalibration(self) -> None:
         if self.worker is not None:
@@ -725,7 +829,7 @@ class CogniTrackApp(ctk.CTk):
         self.progress_calib.set(0.0)
 
     def _on_source_changed(self, choice: str) -> None:
-        self._stop_worker()
+        self._stop_worker(show_summary_dialog=False)
         self._start_worker()
 
     def _on_toggles_changed(self) -> None:
@@ -735,6 +839,16 @@ class CogniTrackApp(ctk.CTk):
 
     def _ui_tick(self) -> None:
         """Fast 60 Hz non-blocking UI update tick."""
+        # 1. Update Session Info Bar
+        elapsed = self.session_manager.get_elapsed_seconds()
+        mins = int(elapsed // 60)
+        secs = int(elapsed % 60)
+        n_rec = self.session_manager.get_record_count()
+        status_prefix = "⏱ Sesión Activa" if self.is_running else "⏱ Sesión Pausada"
+        self.lbl_session_status.configure(
+            text=f"{status_prefix}: {mins:02d}:{secs:02d} | 📊 Registros: {n_rec}"
+        )
+
         if self.is_running and self.worker is not None:
             # Constrain video size to left container bounds
             lw = self.left_frame.winfo_width()
@@ -830,6 +944,8 @@ class CogniTrackApp(ctk.CTk):
         self.is_running = False
         if self.worker is not None:
             self.worker.stop()
+        if self.session_manager.is_active:
+            self.session_manager.stop_session(auto_export=True)
         self.destroy()
 
 

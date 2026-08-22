@@ -20,6 +20,7 @@ from cognitrack.core.calibrator import BaselineCalibrator
 from cognitrack.core.classifier import CognitiveClassifier
 from cognitrack.core.face_mesh_engine import FaceMeshEngine
 from cognitrack.core.feature_extractor import FeatureExtractor
+from cognitrack.core.session_manager import SessionManager
 from cognitrack.core.temporal_aggregator import TemporalAggregator
 from cognitrack.ui.visualizer import CogniTrackVisualizer
 
@@ -117,11 +118,13 @@ def main() -> int:
         show_mesh=args.show_mesh,
         privacy_mode=args.privacy_mode,
     )
+    session_manager = SessionManager(output_dir="reportes_cognitrack")
 
-    # Start calibration automatically
+    # Start calibration & session data collection automatically
     calibrator.start()
+    session_manager.start_session()
 
-    # Setup CSV logger if requested
+    # Setup legacy raw CSV logger if specifically requested
     csv_file = None
     csv_writer = None
     if args.csv_log:
@@ -189,7 +192,15 @@ def main() -> int:
                 is_calibrating=calibrator.is_calibrating,
             )
 
-            # 6. CSV Telemetry Logging
+            # 6. Record session telemetry point
+            session_manager.record_frame(
+                raw=raw_features,
+                norm=norm_features,
+                window=window_features,
+                state_result=state_result,
+            )
+
+            # 7. Optional legacy raw CSV Telemetry Logging
             if csv_writer:
                 csv_writer.writerow([
                     f"{current_time:.3f}",
@@ -209,7 +220,7 @@ def main() -> int:
                     f"{window_features.off_screen_gaze_ratio:.3f}",
                 ])
 
-            # 7. Visualization & HUD Rendering
+            # 8. Visualization & HUD Rendering
             if not args.headless:
                 display_frame = visualizer.render(
                     frame_bgr=frame,
@@ -239,6 +250,9 @@ def main() -> int:
     except KeyboardInterrupt:
         print("\n[INFO] Detención solicitada por el usuario.")
     finally:
+        # Finalize and export session
+        summary = session_manager.stop_session(auto_export=True)
+
         # Cleanup Resources
         cap.release()
         mesh_engine.close()
@@ -246,7 +260,26 @@ def main() -> int:
             cv2.destroyAllWindows()
         if csv_file:
             csv_file.close()
-            print(f"[INFO] Telemetría guardada en: {args.csv_log}")
+
+        # Display readable Executive Summary in console
+        print("\n" + "=" * 70)
+        print(" ESTADO FINAL DE TRACKEO COGNITIVO - COGNITRACK")
+        print("=" * 70)
+        print(f"[*] Duración Total Monitoreada: {summary.duration_formatted} ({summary.total_duration_sec:.0f}s)")
+        print(f"[*] Muestras Registradas:       {summary.total_records}")
+        print(f"[*] Índice de Atención Medio:   {summary.avg_attention_score:.1f}%")
+        print(f"[*] Estado Predominante:         {summary.dominant_state}")
+        print(f"[*] Concentrado / Enfocado:     {summary.focused_pct:.1f}% ({summary.focused_sec:.0f}s)")
+        print(f"[*] Sobrecarga Cognitiva:       {summary.overload_pct:.1f}% ({summary.overload_sec:.0f}s)")
+        print(f"[*] Desinterés / Fatiga:        {summary.boredom_pct:.1f}% ({summary.boredom_sec:.0f}s)")
+        print(f"[*] Dinámica Ocular:            {summary.avg_blink_rate:.1f} bpm | Bostezos: {summary.total_yawns}")
+        print(f"[*] Diagnóstico Global:         {summary.overall_evaluation}")
+        print("[*] Recomendaciones Prácticas:")
+        for rec in summary.recommendations:
+            print(f"    - {rec}")
+        if summary.csv_export_path:
+            print(f"[*] Reporte CSV Generado:       {summary.csv_export_path}")
+        print("=" * 70)
 
     print("[INFO] CogniTrack finalizado exitosamente.")
     return 0
