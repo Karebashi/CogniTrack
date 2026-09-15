@@ -1,0 +1,186 @@
+﻿# ==============================================================================
+# COGNITRACK - REPORTE DE SESIÓN Y ESTADO COGNITIVO
+# ==============================================================================
+# Fecha de Inicio: 2026-08-30 21:26:22
+# Fecha de Cierre: 2026-08-30 21:27:50
+# Duración Total:  01 min 27 s (88 segundos)
+# Total Registros: 156 muestras temporales
+# ------------------------------------------------------------------------------
+# RESUMEN DE ESTADO Y ATENCIÓN
+# Índice de Atención Promedio: 69.6%
+# Estado Predominante:         Concentrado / Enfocado
+# Tiempo Concentrado/Enfocado: 43.6% (38 s)
+# Tiempo en Sobrecarga/Estrés: 9.0% (8 s)
+# Tiempo en Desinterés/Fatiga: 28.8% (25 s)
+# Tiempo Calibrando / Inicial: 18.6% (16 s)
+# ------------------------------------------------------------------------------
+# BIOMETRÍA Y DINÁMICA OCULAR
+# Parpadeos Totales Estimados: 15
+# Frecuencia Media Parpadeo:   3.6 por minuto
+# Bostezos Detectados:         2
+# Tensión en Entrecejo (AU4):  9.6% del tiempo
+# Mirada Fuera de Pantalla:    5.1% del tiempo
+# ------------------------------------------------------------------------------
+"# DIAGNÓSTICO: Se identificaron signos de desinterés, distracción visual o fatiga (29% del tiempo). Hubo 2 bostezo(s) detectado(s) y la mirada estuvo fuera de pantalla un 5% del tiempo."
+"# RECOMENDACIÓN 1: Toma un descanso para hidratarte, estirarte y oxigenar tu cuerpo."
+"# RECOMENDACIÓN 2: Cambia a un formato de aprendizaje más interactivo o práctico (ejercicios, videos breves o resúmenes)."
+# RECOMENDACIÓN 3: Verifica la iluminación ambiental y la ergonomía de tu estación de trabajo.
+# ==============================================================================
+
+Segundo_Sesion,Hora_Registro,Estado_Cognitivo,Nivel_Atencion_Pct,Calificacion_Atencion,Parpadeos_Por_Minuto,Estado_Parpadeo,Bostezos_Acumulados,Tension_Facial_Estres,Orientacion_Mirada,Diagnostico_Momento
+4.6,21:26:27,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+5.1,21:26:27,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+5.7,21:26:28,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+6.2,21:26:28,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+6.7,21:26:29,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+7.3,21:26:30,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+7.8,21:26:30,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+8.3,21:26:31,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+8.9,21:26:31,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+9.4,21:26:32,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+9.9,21:26:32,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+10.5,21:26:33,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+11.0,21:26:33,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+11.5,21:26:34,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+12.1,21:26:34,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+12.6,21:26:35,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+13.1,21:26:35,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+13.7,21:26:36,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+14.2,21:26:36,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+14.7,21:26:37,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+15.3,21:26:38,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+15.8,21:26:38,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+16.3,21:26:39,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+16.9,21:26:39,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+17.4,21:26:40,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+17.9,21:26:40,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+18.5,21:26:41,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+19.0,21:26:41,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+19.5,21:26:42,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+20.1,21:26:42,Concentrado / Enfocado,99.1%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+20.6,21:26:43,Concentrado / Enfocado,99.1%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+21.1,21:26:43,Concentrado / Enfocado,99.1%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+21.7,21:26:44,Concentrado / Enfocado,99.1%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+22.2,21:26:44,Concentrado / Enfocado,99.1%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+22.7,21:26:45,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+23.3,21:26:46,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+23.8,21:26:46,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+24.3,21:26:47,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+24.9,21:26:47,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+25.4,21:26:48,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+25.9,21:26:48,Concentrado / Enfocado,100.0%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+26.5,21:26:49,Concentrado / Enfocado,100.0%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+27.0,21:26:49,Concentrado / Enfocado,100.0%,Excelente / Alto,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+27.5,21:26:50,Concentrado / Enfocado,100.0%,Excelente / Alto,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+28.1,21:26:50,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+28.6,21:26:51,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+29.1,21:26:51,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+29.7,21:26:52,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+30.2,21:26:52,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+30.7,21:26:53,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+31.3,21:26:54,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+31.8,21:26:54,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+32.3,21:26:55,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+32.9,21:26:55,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+33.4,21:26:56,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+33.9,21:26:56,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+34.5,21:26:57,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+35.0,21:26:57,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+35.5,21:26:58,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+36.1,21:26:58,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+36.6,21:26:59,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+37.1,21:26:59,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+37.7,21:27:00,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+38.2,21:27:00,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+38.7,21:27:01,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+39.3,21:27:02,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+39.8,21:27:02,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+40.3,21:27:03,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,8.0,Ritmo normal,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+40.9,21:27:03,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,4.0,Fijación visual / Mirada fija,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+41.4,21:27:04,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,4.0,Fijación visual / Mirada fija,2,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+41.9,21:27:04,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+42.5,21:27:05,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+43.0,21:27:05,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+43.5,21:27:06,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+44.1,21:27:06,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+44.6,21:27:07,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+45.1,21:27:07,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+45.7,21:27:08,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+46.2,21:27:08,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+46.7,21:27:09,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+47.3,21:27:10,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+47.8,21:27:10,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+48.3,21:27:11,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+48.8,21:27:11,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+49.4,21:27:12,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+49.9,21:27:12,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+50.4,21:27:13,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+51.0,21:27:13,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+51.5,21:27:14,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+52.0,21:27:14,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+52.6,21:27:15,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+53.1,21:27:15,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+53.6,21:27:16,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+54.2,21:27:16,Concentrado / Enfocado,100.0%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+54.7,21:27:17,Concentrado / Enfocado,100.0%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+55.2,21:27:18,Concentrado / Enfocado,100.0%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+55.8,21:27:18,Concentrado / Enfocado,98.2%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Tensión Detectada (Estrés/Sobrecarga),Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+56.3,21:27:19,Concentrado / Enfocado,94.7%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Tensión Detectada (Estrés/Sobrecarga),Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+56.8,21:27:19,Concentrado / Enfocado,92.9%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+57.4,21:27:20,Concentrado / Enfocado,92.9%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+57.9,21:27:20,Concentrado / Enfocado,92.0%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Tensión Detectada (Estrés/Sobrecarga),Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+58.4,21:27:21,Concentrado / Enfocado,88.5%,Excelente / Alto,8.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+59.0,21:27:21,Concentrado / Enfocado,85.0%,Excelente / Alto,8.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+59.5,21:27:22,Concentrado / Enfocado,81.4%,Excelente / Alto,8.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+60.0,21:27:22,Concentrado / Enfocado,80.0%,Excelente / Alto,8.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+60.6,21:27:23,Concentrado / Enfocado,80.0%,Excelente / Alto,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+61.1,21:27:23,Concentrado / Enfocado,80.0%,Excelente / Alto,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+61.6,21:27:24,Concentrado / Enfocado,80.0%,Excelente / Alto,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+62.2,21:27:24,Concentrado / Enfocado,80.0%,Excelente / Alto,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+62.7,21:27:25,Concentrado / Enfocado,80.0%,Excelente / Alto,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+63.2,21:27:26,Concentrado / Enfocado,80.0%,Excelente / Alto,8.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+63.8,21:27:26,Concentrado / Enfocado,80.0%,Excelente / Alto,12.1,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+64.3,21:27:27,Concentrado / Enfocado,80.0%,Excelente / Alto,12.1,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+64.8,21:27:27,Concentrado / Enfocado,80.0%,Excelente / Alto,12.1,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+65.4,21:27:28,Concentrado / Enfocado,80.0%,Excelente / Alto,12.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+65.9,21:27:28,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,12.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+66.4,21:27:29,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,12.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+67.0,21:27:29,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,12.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+67.5,21:27:30,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,12.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+68.0,21:27:30,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,12.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+68.6,21:27:31,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,12.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+69.1,21:27:31,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,12.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+69.6,21:27:32,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+70.2,21:27:32,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+70.7,21:27:33,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+71.2,21:27:34,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+71.8,21:27:34,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+72.3,21:27:35,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+72.8,21:27:35,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,8.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+73.4,21:27:36,Concentrado / Enfocado,83.2%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+73.9,21:27:36,Concentrado / Enfocado,86.7%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+74.4,21:27:37,Concentrado / Enfocado,90.3%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+75.0,21:27:37,Concentrado / Enfocado,92.9%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+75.5,21:27:38,Concentrado / Enfocado,92.9%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+76.0,21:27:38,Concentrado / Enfocado,92.9%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+76.6,21:27:39,Concentrado / Enfocado,92.9%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+77.1,21:27:39,Concentrado / Enfocado,92.9%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+77.6,21:27:40,Concentrado / Enfocado,92.9%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+78.2,21:27:40,Concentrado / Enfocado,92.9%,Excelente / Alto,4.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+78.7,21:27:41,Concentrado / Enfocado,93.8%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+79.2,21:27:42,Concentrado / Enfocado,97.3%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+79.8,21:27:42,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+80.3,21:27:43,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+80.8,21:27:43,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+81.4,21:27:44,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+81.9,21:27:44,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+82.4,21:27:45,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+83.0,21:27:45,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+83.5,21:27:46,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+84.0,21:27:46,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+84.6,21:27:47,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+85.1,21:27:47,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+85.6,21:27:48,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+86.2,21:27:48,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+86.7,21:27:49,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+87.2,21:27:50,Concentrado / Enfocado,100.0%,Excelente / Alto,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.

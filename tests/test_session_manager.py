@@ -31,6 +31,29 @@ class TestSessionManager(unittest.TestCase):
         if os.path.exists(self.temp_dir):
             shutil.rmtree(self.temp_dir, ignore_errors=True)
 
+    def test_calibrating_frames_are_excluded_from_session(self) -> None:
+        """Verifies that frames in CALIBRATING state are strictly ignored from session logs."""
+        self.session_manager.start_session()
+
+        raw = RawFrameFeatures(timestamp=100.0, ear_avg=0.28, mar=0.15, au4_ratio=0.25)
+        norm = NormalizedFrameFeatures(timestamp=100.0)
+        win = WindowFeatures()
+        res_calib = CognitiveStateResult(state=CognitiveState.CALIBRATING, confidence=1.0)
+
+        # Feed 20 calibrating frames
+        for _ in range(20):
+            self.session_manager.record_frame(raw, norm, win, res_calib)
+
+        # Records must be 0
+        self.assertEqual(self.session_manager.get_record_count(), 0)
+
+        # Feed 1 post-calibration focused frame
+        res_foc = CognitiveStateResult(state=CognitiveState.FOCUSED, confidence=0.95)
+        self.session_manager.record_frame(raw, norm, win, res_foc)
+
+        # Only the focused frame is recorded
+        self.assertEqual(self.session_manager.get_record_count(), 1)
+
     def test_session_lifecycle_and_recording(self) -> None:
         """Verifies session lifecycle from start to frame recording to stopping."""
         self.session_manager.start_session()
@@ -158,27 +181,11 @@ class TestSessionManager(unittest.TestCase):
             content = f.read()
 
         # Check Executive Summary markers
-        self.assertIn("COGNITRACK - REPORTE DE SESIÓN Y ESTADO COGNITIVO", content)
-        self.assertIn("RESUMEN DE ESTADO Y ATENCIÓN", content)
-        self.assertIn("Índice de Atención Promedio", content)
-        self.assertIn("DIAGNÓSTICO:", content)
-        self.assertIn("RECOMENDACIÓN", content)
-
-        # Check friendly Spanish Table headers
-        self.assertIn("Segundo_Sesion", content)
-        self.assertIn("Hora_Registro", content)
-        self.assertIn("Estado_Cognitivo", content)
-        self.assertIn("Nivel_Atencion_Pct", content)
-        self.assertIn("Calificacion_Atencion", content)
-        self.assertIn("Parpadeos_Por_Minuto", content)
-        self.assertIn("Tension_Facial_Estres", content)
-        self.assertIn("Orientacion_Mirada", content)
-        self.assertIn("Diagnostico_Momento", content)
-
-        # Check human-readable content values
+        self.assertIn("REPORTE ANALÍTICO COGNITRACK", content)
+        self.assertIn("RESUMEN EJECUTIVO DE LA SESIÓN", content)
+        self.assertIn("DISTRIBUCIÓN DEL TIEMPO POR ESTADO COGNITIVO", content)
         self.assertIn("Concentrado / Enfocado", content)
-        self.assertIn("Relajado / Normal", content)
-        self.assertIn("Enfocado en Pantalla", content)
+        self.assertIn("REGISTRO DETALLADO MINUTO A MINUTO", content)
 
 
 if __name__ == "__main__":

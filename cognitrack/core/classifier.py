@@ -1,6 +1,7 @@
 """Cognitive state inference engine for CogniTrack.
-Implements expert heuristic scoring, probability calibration, and explainability triggers.
-Supports pluggable machine learning classifiers (e.g. Random Forest / XGBoost).
+Implements expert heuristic scoring, probability calibration, temporal EWMA smoothing,
+and state transition hysteresis to prevent rapid flickering and state instability.
+Supports distinction between desk note-taking / writing and true disengagement.
 """
 
 from typing import Dict, List, Optional, Protocol, Tuple
@@ -29,10 +30,33 @@ class MLClassifierProtocol(Protocol):
 
 
 class CognitiveClassifier:
-    """Combines instant frame cues and temporal window metrics to infer cognitive state."""
+    """Combines instant frame cues, temporal window metrics, and hysteresis state machine."""
 
-    def __init__(self, ml_model: Optional[MLClassifierProtocol] = None) -> None:
+    def __init__(
+        self,
+        ml_model: Optional[MLClassifierProtocol] = None,
+        prob_smoothing_alpha: float = 0.25,
+        hysteresis_threshold: float = 0.55,
+        min_dwell_frames: int = 8,
+    ) -> None:
         self.ml_model = ml_model
+        self.prob_smoothing_alpha = prob_smoothing_alpha
+        self.hysteresis_threshold = hysteresis_threshold
+        self.min_dwell_frames = min_dwell_frames
+
+        # State tracking and hysteresis buffers
+        # Classes: [FOCUSED, COGNITIVE_OVERLOAD, BOREDOM_DISTRACTION]
+        self._smoothed_probs: np.ndarray = np.array([0.90, 0.05, 0.05], dtype=np.float64)
+        self.current_confirmed_state: CognitiveState = CognitiveState.FOCUSED
+        self._candidate_state: Optional[CognitiveState] = None
+        self._candidate_dwell_count: int = 0
+
+    def reset(self) -> None:
+        """Resets temporal smoothing and hysteresis buffers."""
+        self._smoothed_probs = np.array([0.90, 0.05, 0.05], dtype=np.float64)
+        self.current_confirmed_state = CognitiveState.FOCUSED
+        self._candidate_state = None
+        self._candidate_dwell_count = 0
 
     def classify(
         self,
@@ -42,7 +66,7 @@ class CognitiveClassifier:
         is_calibrated: bool,
         is_calibrating: bool,
     ) -> CognitiveStateResult:
-        """Infers user mental state with confidence score and human-readable trigger factors.
+        """Infers user mental state with confidence score, smoothed probabilities, and hysteresis stability.
 
         Args:
             raw: Raw frame features.
@@ -58,6 +82,7 @@ class CognitiveClassifier:
 
         # Case 1: No Face Detected
         if not raw.face_detected:
+            self._candidate_dwell_count = 0
             return CognitiveStateResult(
                 state=CognitiveState.NO_FACE,
                 confidence=1.0,
@@ -75,6 +100,7 @@ class CognitiveClassifier:
 
         # Case 2: In Calibration Phase
         if is_calibrating or not is_calibrated:
+            self.reset()
             return CognitiveStateResult(
                 state=CognitiveState.CALIBRATING,
                 confidence=1.0,
@@ -90,11 +116,11 @@ class CognitiveClassifier:
                 window_features=window,
             )
 
-        # Case 3: If an external trained ML model is provided, use it
+        # Case 3: ML Model if provided
         if self.ml_model is not None:
             return self._classify_with_ml(raw, norm, window, now)
 
-        # Case 4: Rule-based Expert Heuristic Classifier with Fuzzy Evidence Accumulation
+        # Case 4: Rule-based Heuristic with Temporal Smoothing & Hysteresis
         return self._classify_heuristic(raw, norm, window, now)
 
     def _classify_heuristic(
@@ -148,7 +174,7 @@ class CognitiveClassifier:
         # ----------------------------------------------------------------------
         # Evidence 2.1: PERCLOS / Drooping Eyelids
         if window.perclos >= PERCLOS_FATIGUE_THRESHOLD:
-            score_boredom += 3.0 * (window.perclos / PERCLOS_FATIGUE_THRESHOLD)
+            score_boredom += 3.2 * (window.perclos / PERCLOS_FATIGUE_THRESHOLD)
             triggers_boredom.append(
                 f"PERCLOS elevado ({window.perclos*100:.1f}% de cierre ocular sostenido)"
             )
@@ -165,22 +191,29 @@ class CognitiveClassifier:
             score_boredom += 3.5 * window.yawn_count
             triggers_boredom.append(f"Detección de bostezos ({window.yawn_count} en ventana)")
 
-        # Evidence 2.4: Off-screen Gaze & Looking Away
+        # Evidence 2.4: Off-screen Gaze & Looking Away (sideways/ceiling)
         if window.off_screen_gaze_ratio >= OFFSCREEN_GAZE_RATIO_THRESHOLD:
             score_boredom += 2.8 * (window.off_screen_gaze_ratio / OFFSCREEN_GAZE_RATIO_THRESHOLD)
             triggers_boredom.append(
                 f"Mirada desatendida fuera de pantalla ({window.off_screen_gaze_ratio*100:.0f}% tiempo)"
             )
 
-        # Evidence 2.5: Slouching Posture (Significant head pitch drop)
-        if window.mean_pitch_delta <= -12.0:
+        # Evidence 2.5: Slouching Posture (Only if NOT note-taking and accompanied by fatigue/yawns)
+        if window.mean_pitch_delta <= -16.0 and not norm.is_note_taking and window.perclos > 0.10:
             score_boredom += 1.4
-            triggers_boredom.append("Postura decaída / Inclinación de cabeza hacia abajo")
+            triggers_boredom.append("Postura decaída / Inclinación de cabeza con fatiga")
 
         # ----------------------------------------------------------------------
-        # 3. EVALUATE CONCENTRADO / ENFOCADO (Attentive Baseline)
+        # 3. EVALUATE CONCENTRADO / ENFOCADO / TOMA DE NOTAS EN CUADERNO
         # ----------------------------------------------------------------------
+        # Case A: Active Note-Taking / Reading in Notebook on Desk
         if (
+            norm.is_note_taking or window.note_taking_ratio >= 0.30
+        ) and window.perclos < 0.12 and window.yawn_count == 0:
+            score_focused += 3.5
+            triggers_focused.append("Atención focalizada en cuaderno/escritorio (Toma de notas activa).")
+        # Case B: Standard Screen-Focused Attention
+        elif (
             window.off_screen_gaze_ratio < 0.20
             and window.perclos < 0.10
             and window.au4_tension_ratio < 0.25
@@ -189,14 +222,21 @@ class CognitiveClassifier:
             score_focused += 2.5
             if 8.0 <= window.blink_rate_bpm <= 30.0 or window.samples_count < 40:
                 score_focused += 1.5
-            triggers_focused.append("Mirada alineada, postura neutral y parpadeo rítmico regular.")
+            triggers_focused.append("Mirada alineada, postura neutral y parpadeo regular.")
 
-        # Softmax / Probability Calibration
+        # Softmax Instantaneous Probabilities
         raw_scores = np.array([score_focused, score_overload, score_boredom], dtype=np.float64)
         exp_scores = np.exp(raw_scores / 1.5)
-        probs = exp_scores / np.sum(exp_scores)
+        instant_probs = exp_scores / np.sum(exp_scores)
 
-        p_focused, p_overload, p_boredom = float(probs[0]), float(probs[1]), float(probs[2])
+        # Temporal Exponential Smoothing (EWMA) to avoid jitter
+        alpha = self.prob_smoothing_alpha
+        self._smoothed_probs = alpha * instant_probs + (1.0 - alpha) * self._smoothed_probs
+        self._smoothed_probs /= np.sum(self._smoothed_probs)
+
+        p_focused = float(self._smoothed_probs[0])
+        p_overload = float(self._smoothed_probs[1])
+        p_boredom = float(self._smoothed_probs[2])
 
         state_probs = {
             CognitiveState.FOCUSED.value: round(p_focused, 3),
@@ -204,26 +244,55 @@ class CognitiveClassifier:
             CognitiveState.BOREDOM_DISTRACTION.value: round(p_boredom, 3),
         }
 
-        # Select winner
-        max_idx = int(np.argmax(probs))
-        if max_idx == 1:
-            predicted_state = CognitiveState.COGNITIVE_OVERLOAD
+        # Determine Leading Candidate State
+        state_map = [
+            CognitiveState.FOCUSED,
+            CognitiveState.COGNITIVE_OVERLOAD,
+            CognitiveState.BOREDOM_DISTRACTION,
+        ]
+        candidate_idx = int(np.argmax(self._smoothed_probs))
+        candidate_state = state_map[candidate_idx]
+        candidate_prob = float(self._smoothed_probs[candidate_idx])
+
+        # State Transition Hysteresis: Require sustained dominance before switching
+        if candidate_state == self.current_confirmed_state:
+            self._candidate_dwell_count = 0
+        else:
+            if candidate_state == self._candidate_state:
+                self._candidate_dwell_count += 1
+            else:
+                self._candidate_state = candidate_state
+                self._candidate_dwell_count = 1
+
+            # Check if transition threshold and dwell time are satisfied
+            if (
+                candidate_prob >= self.hysteresis_threshold
+                and self._candidate_dwell_count >= self.min_dwell_frames
+            ):
+                self.current_confirmed_state = candidate_state
+                self._candidate_dwell_count = 0
+
+        # Build triggers and diagnosis based on confirmed state
+        confirmed_state = self.current_confirmed_state
+        if confirmed_state == CognitiveState.COGNITIVE_OVERLOAD:
             confidence = p_overload
             triggers = triggers_overload or ["Tensión cognitiva detectada."]
             diagnosis = "Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa."
-        elif max_idx == 2:
-            predicted_state = CognitiveState.BOREDOM_DISTRACTION
+        elif confirmed_state == CognitiveState.BOREDOM_DISTRACTION:
             confidence = p_boredom
             triggers = triggers_boredom or ["Signos de desinterés o fatiga."]
             diagnosis = "Desinterés / Fatiga: Pérdida de atención o somnolencia."
         else:
-            predicted_state = CognitiveState.FOCUSED
             confidence = p_focused
-            triggers = triggers_focused or ["Patrón biométrico dentro de rangos normales de atención."]
-            diagnosis = "Concentrado: Estado óptimo de asimilación y foco."
+            if norm.is_note_taking or window.note_taking_ratio >= 0.30:
+                triggers = triggers_focused or ["Toma de notas en escritorio."]
+                diagnosis = "Concentrado: Toma de notas activa o lectura de apuntes en cuaderno."
+            else:
+                triggers = triggers_focused or ["Patrón biométrico dentro de rangos normales de atención."]
+                diagnosis = "Concentrado: Estado óptimo de asimilación y foco."
 
         return CognitiveStateResult(
-            state=predicted_state,
+            state=confirmed_state,
             confidence=confidence,
             state_probabilities=state_probs,
             triggers=triggers,
@@ -256,7 +325,6 @@ class CognitiveClassifier:
         ]], dtype=np.float64)
 
         probabilities = self.ml_model.predict_proba(feat_vec)[0]
-        # Assumed class order: [FOCUSED, COGNITIVE_OVERLOAD, BOREDOM_DISTRACTION]
         class_map = [
             CognitiveState.FOCUSED,
             CognitiveState.COGNITIVE_OVERLOAD,

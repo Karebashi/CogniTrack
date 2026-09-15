@@ -1,0 +1,254 @@
+﻿# ==============================================================================
+# COGNITRACK - REPORTE DE SESIÓN Y ESTADO COGNITIVO
+# ==============================================================================
+# Fecha de Inicio: 2026-08-27 19:55:24
+# Fecha de Cierre: 2026-08-27 19:57:39
+# Duración Total:  02 min 14 s (135 segundos)
+# Total Registros: 224 muestras temporales
+# ------------------------------------------------------------------------------
+# RESUMEN DE ESTADO Y ATENCIÓN
+# Índice de Atención Promedio: 59.9%
+# Estado Predominante:         Desinterés / Fatiga
+# Tiempo Concentrado/Enfocado: 17.9% (24 s)
+# Tiempo en Sobrecarga/Estrés: 22.3% (30 s)
+# Tiempo en Desinterés/Fatiga: 33.0% (44 s)
+# Tiempo Calibrando / Inicial: 18.8% (25 s)
+# ------------------------------------------------------------------------------
+# BIOMETRÍA Y DINÁMICA OCULAR
+# Parpadeos Totales Estimados: 78
+# Frecuencia Media Parpadeo:   30.3 por minuto
+# Bostezos Detectados:         1
+# Tensión en Entrecejo (AU4):  11.6% del tiempo
+# Mirada Fuera de Pantalla:    17.4% del tiempo
+# ------------------------------------------------------------------------------
+"# DIAGNÓSTICO: Se identificaron signos de desinterés, distracción visual o fatiga (33% del tiempo). Hubo 1 bostezo(s) detectado(s) y la mirada estuvo fuera de pantalla un 17% del tiempo."
+"# RECOMENDACIÓN 1: Toma un descanso para hidratarte, estirarte y oxigenar tu cuerpo."
+"# RECOMENDACIÓN 2: Cambia a un formato de aprendizaje más interactivo o práctico (ejercicios, videos breves o resúmenes)."
+# RECOMENDACIÓN 3: Verifica la iluminación ambiental y la ergonomía de tu estación de trabajo.
+# ==============================================================================
+
+Segundo_Sesion,Hora_Registro,Estado_Cognitivo,Nivel_Atencion_Pct,Calificacion_Atencion,Parpadeos_Por_Minuto,Estado_Parpadeo,Bostezos_Acumulados,Tension_Facial_Estres,Orientacion_Mirada,Diagnostico_Momento
+5.0,19:55:29,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+5.5,19:55:30,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+6.1,19:55:30,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+6.6,19:55:31,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+7.1,19:55:31,Calibrando Línea Base...,50.0%,Bajo / Disperso,28.3,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Mirando a la pantalla en posición natural.
+7.7,19:55:32,Calibrando Línea Base...,50.0%,Bajo / Disperso,22.7,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+8.2,19:55:32,Calibrando Línea Base...,50.0%,Bajo / Disperso,18.8,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+8.7,19:55:33,Calibrando Línea Base...,50.0%,Bajo / Disperso,16.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+9.3,19:55:33,Calibrando Línea Base...,50.0%,Bajo / Disperso,14.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+9.8,19:55:34,Calibrando Línea Base...,50.0%,Bajo / Disperso,12.5,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+10.3,19:55:34,Calibrando Línea Base...,50.0%,Bajo / Disperso,11.3,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+10.9,19:55:35,Rostro no detectado,50.0%,Bajo / Disperso,10.3,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+11.4,19:55:35,Rostro no detectado,50.0%,Bajo / Disperso,9.4,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+11.9,19:55:36,Rostro no detectado,50.0%,Bajo / Disperso,8.7,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+12.5,19:55:37,Rostro no detectado,50.0%,Bajo / Disperso,8.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+13.0,19:55:37,Rostro no detectado,50.0%,Bajo / Disperso,7.5,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+13.5,19:55:38,Rostro no detectado,50.0%,Bajo / Disperso,7.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+14.1,19:55:38,Rostro no detectado,50.0%,Bajo / Disperso,6.6,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+14.7,19:55:39,Rostro no detectado,50.0%,Bajo / Disperso,6.2,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+15.3,19:55:39,Calibrando Línea Base...,50.0%,Bajo / Disperso,5.8,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+15.9,19:55:40,Calibrando Línea Base...,50.0%,Bajo / Disperso,5.5,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+16.5,19:55:41,Calibrando Línea Base...,50.0%,Bajo / Disperso,10.5,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Mirando a la pantalla en posición natural.
+17.0,19:55:41,Calibrando Línea Base...,50.0%,Bajo / Disperso,10.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+17.5,19:55:42,Calibrando Línea Base...,50.0%,Bajo / Disperso,9.6,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+18.1,19:55:42,Calibrando Línea Base...,50.0%,Bajo / Disperso,0.0,Fijación visual / Mirada fija,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+18.6,19:55:43,Calibrando Línea Base...,50.0%,Bajo / Disperso,60.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+19.1,19:55:43,Calibrando Línea Base...,50.0%,Bajo / Disperso,50.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+19.7,19:55:44,Calibrando Línea Base...,50.0%,Bajo / Disperso,68.8,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+20.2,19:55:44,Calibrando Línea Base...,50.0%,Bajo / Disperso,78.2,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+20.8,19:55:45,Calibrando Línea Base...,50.0%,Bajo / Disperso,61.9,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+21.4,19:55:46,Calibrando Línea Base...,50.0%,Bajo / Disperso,51.4,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+22.0,19:55:46,Calibrando Línea Base...,50.0%,Bajo / Disperso,43.9,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+22.5,19:55:47,Calibrando Línea Base...,50.0%,Bajo / Disperso,39.1,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+23.1,19:55:47,Calibrando Línea Base...,50.0%,Bajo / Disperso,34.6,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+23.7,19:55:48,Calibrando Línea Base...,50.0%,Bajo / Disperso,31.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+24.3,19:55:48,Calibrando Línea Base...,50.0%,Bajo / Disperso,28.1,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+24.9,19:55:49,Calibrando Línea Base...,50.0%,Bajo / Disperso,34.3,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+25.5,19:55:50,Calibrando Línea Base...,50.0%,Bajo / Disperso,31.6,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+26.1,19:55:50,Calibrando Línea Base...,50.0%,Bajo / Disperso,29.2,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+26.7,19:55:51,Calibrando Línea Base...,50.0%,Bajo / Disperso,34.1,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+27.3,19:55:51,Calibrando Línea Base...,50.0%,Bajo / Disperso,31.9,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+27.9,19:55:52,Calibrando Línea Base...,50.0%,Bajo / Disperso,30.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+28.5,19:55:53,Calibrando Línea Base...,50.0%,Bajo / Disperso,28.3,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+29.0,19:55:53,Calibrando Línea Base...,50.0%,Bajo / Disperso,32.4,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+29.6,19:55:54,Calibrando Línea Base...,50.0%,Bajo / Disperso,30.8,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+30.2,19:55:54,Calibrando Línea Base...,50.0%,Bajo / Disperso,29.3,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+30.8,19:55:55,Calibrando Línea Base...,50.0%,Bajo / Disperso,27.9,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+31.4,19:55:56,Calibrando Línea Base...,50.0%,Bajo / Disperso,26.7,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+32.0,19:55:56,Calibrando Línea Base...,50.0%,Bajo / Disperso,25.6,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+32.6,19:55:57,Calibrando Línea Base...,50.0%,Bajo / Disperso,24.5,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Mirando a la pantalla en posición natural.
+33.1,19:55:57,Concentrado / Enfocado,99.4%,Excelente / Alto,24.1,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+33.7,19:55:58,Concentrado / Enfocado,99.4%,Excelente / Alto,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+34.3,19:55:58,Concentrado / Enfocado,99.3%,Excelente / Alto,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+34.9,19:55:59,Concentrado / Enfocado,99.3%,Excelente / Alto,16.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+35.5,19:56:00,Concentrado / Enfocado,99.3%,Excelente / Alto,12.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+36.1,19:56:00,Concentrado / Enfocado,99.3%,Excelente / Alto,12.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+36.7,19:56:01,Concentrado / Enfocado,99.3%,Excelente / Alto,12.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+37.3,19:56:01,Concentrado / Enfocado,99.3%,Excelente / Alto,12.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+37.9,19:56:02,Concentrado / Enfocado,99.3%,Excelente / Alto,12.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+38.5,19:56:03,Concentrado / Enfocado,99.3%,Excelente / Alto,16.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+39.1,19:56:03,Concentrado / Enfocado,99.3%,Excelente / Alto,16.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+39.6,19:56:04,Concentrado / Enfocado,99.3%,Excelente / Alto,16.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+40.2,19:56:04,Concentrado / Enfocado,97.4%,Excelente / Alto,16.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+40.8,19:56:05,Concentrado / Enfocado,93.4%,Excelente / Alto,16.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+41.4,19:56:05,Concentrado / Enfocado,90.7%,Excelente / Alto,20.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+42.0,19:56:06,Concentrado / Enfocado,90.7%,Excelente / Alto,16.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+42.6,19:56:07,Concentrado / Enfocado,90.7%,Excelente / Alto,16.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+43.2,19:56:07,Concentrado / Enfocado,90.7%,Excelente / Alto,16.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+43.7,19:56:08,Concentrado / Enfocado,90.7%,Excelente / Alto,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+44.3,19:56:08,Concentrado / Enfocado,90.7%,Excelente / Alto,16.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+44.9,19:56:09,Concentrado / Enfocado,90.7%,Excelente / Alto,16.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+45.5,19:56:10,Concentrado / Enfocado,90.7%,Excelente / Alto,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+46.1,19:56:10,Concentrado / Enfocado,91.4%,Excelente / Alto,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+46.7,19:56:11,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+47.3,19:56:11,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+47.9,19:56:12,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,32.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+48.5,19:56:13,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,32.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+49.1,19:56:13,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,32.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+49.6,19:56:14,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,32.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+50.1,19:56:14,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+50.7,19:56:15,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+51.3,19:56:15,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,40.1,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+51.8,19:56:16,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,40.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+52.4,19:56:16,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,40.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+53.0,19:56:17,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,44.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+53.6,19:56:18,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,44.0,Parpadeo acelerado (Sobrecarga),0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+54.2,19:56:18,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,44.0,Parpadeo acelerado (Sobrecarga),0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+54.8,19:56:19,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,44.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+55.4,19:56:19,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,40.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+56.0,19:56:20,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,44.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+56.6,19:56:21,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,40.1,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+57.1,19:56:21,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,40.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+57.7,19:56:22,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,40.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+58.3,19:56:22,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,44.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+58.9,19:56:23,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,40.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+59.5,19:56:24,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,44.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+60.1,19:56:24,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,44.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+60.7,19:56:25,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,40.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+61.3,19:56:25,Rostro no detectado,50.0%,Bajo / Disperso,44.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+61.9,19:56:26,Sobrecarga Cognitiva / Confusión,62.9%,Adecuado / Regular,36.1,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+62.4,19:56:26,Sobrecarga Cognitiva / Confusión,62.9%,Adecuado / Regular,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+63.0,19:56:27,Sobrecarga Cognitiva / Confusión,62.3%,Adecuado / Regular,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+63.6,19:56:28,Sobrecarga Cognitiva / Confusión,58.3%,Bajo / Disperso,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+64.2,19:56:28,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+64.8,19:56:29,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+65.4,19:56:29,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+66.0,19:56:30,Sobrecarga Cognitiva / Confusión,58.9%,Bajo / Disperso,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+66.6,19:56:31,Sobrecarga Cognitiva / Confusión,60.3%,Adecuado / Regular,32.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+67.2,19:56:31,Sobrecarga Cognitiva / Confusión,61.6%,Adecuado / Regular,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+67.8,19:56:32,Sobrecarga Cognitiva / Confusión,65.6%,Adecuado / Regular,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+68.4,19:56:32,Sobrecarga Cognitiva / Confusión,67.5%,Adecuado / Regular,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+68.9,19:56:33,Sobrecarga Cognitiva / Confusión,66.2%,Adecuado / Regular,32.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+69.5,19:56:34,Sobrecarga Cognitiva / Confusión,65.6%,Adecuado / Regular,32.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+70.1,19:56:34,Sobrecarga Cognitiva / Confusión,67.5%,Adecuado / Regular,36.0,Parpadeo acelerado (Sobrecarga),0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+70.7,19:56:35,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,40.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+71.3,19:56:35,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,36.0,Parpadeo acelerado (Sobrecarga),0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+71.9,19:56:36,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,40.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+72.5,19:56:37,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,48.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+73.1,19:56:37,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,52.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+73.7,19:56:38,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,52.1,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+74.2,19:56:38,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,56.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+74.8,19:56:39,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,52.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+75.4,19:56:39,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,56.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+76.0,19:56:40,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,56.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+76.6,19:56:41,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,56.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+77.2,19:56:41,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,60.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+77.8,19:56:42,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,60.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+78.4,19:56:42,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,60.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+79.0,19:56:43,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,60.1,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+79.5,19:56:44,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,64.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+80.1,19:56:44,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,60.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+80.7,19:56:45,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,64.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+81.3,19:56:45,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,64.1,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+81.9,19:56:46,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,60.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+82.5,19:56:47,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,60.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+83.1,19:56:47,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,64.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+83.6,19:56:48,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,64.0,Parpadeo acelerado (Sobrecarga),1,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+84.2,19:56:48,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,60.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+84.8,19:56:49,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,56.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+85.4,19:56:49,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,56.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+86.0,19:56:50,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,56.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+86.6,19:56:51,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,60.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+87.2,19:56:51,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,56.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+87.8,19:56:52,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,52.0,Parpadeo acelerado (Sobrecarga),1,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+88.4,19:56:52,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,44.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+89.0,19:56:53,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,44.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+89.6,19:56:54,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,40.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+90.2,19:56:54,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+90.8,19:56:55,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,40.1,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+91.3,19:56:55,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+91.9,19:56:56,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,36.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+92.5,19:56:57,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,32.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+93.1,19:56:57,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+93.7,19:56:58,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+94.3,19:56:58,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+94.9,19:56:59,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+95.5,19:57:00,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,24.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+96.1,19:57:00,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+96.6,19:57:01,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+97.2,19:57:01,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+97.8,19:57:02,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+98.4,19:57:02,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,24.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+99.0,19:57:03,Rostro no detectado,50.0%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+99.6,19:57:04,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+100.2,19:57:04,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+100.8,19:57:05,Aburrimiento / Distracción / Fatiga,42.4%,Bajo / Disperso,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+101.4,19:57:05,Rostro no detectado,50.0%,Bajo / Disperso,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+102.0,19:57:06,Rostro no detectado,50.0%,Bajo / Disperso,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+102.6,19:57:07,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,16.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+103.1,19:57:07,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,16.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+103.7,19:57:08,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,16.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+104.3,19:57:08,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,16.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+104.9,19:57:09,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,16.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+105.5,19:57:10,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,12.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+106.1,19:57:10,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,16.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+106.7,19:57:11,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,16.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+107.3,19:57:11,Aburrimiento / Distracción / Fatiga,45.0%,Bajo / Disperso,20.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Desinterés / Fatiga: Pérdida de atención o somnolencia.
+107.8,19:57:12,Sobrecarga Cognitiva / Confusión,63.6%,Adecuado / Regular,20.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+108.4,19:57:12,Sobrecarga Cognitiva / Confusión,66.9%,Adecuado / Regular,20.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+108.9,19:57:13,Sobrecarga Cognitiva / Confusión,68.9%,Adecuado / Regular,24.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+109.6,19:57:14,Sobrecarga Cognitiva / Confusión,69.5%,Adecuado / Regular,20.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+110.1,19:57:14,Sobrecarga Cognitiva / Confusión,69.5%,Adecuado / Regular,20.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+110.8,19:57:15,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,20.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+111.3,19:57:15,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,16.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+112.0,19:57:16,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,16.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+112.5,19:57:17,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,20.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+113.1,19:57:17,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,24.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+113.7,19:57:18,Rostro no detectado,50.0%,Bajo / Disperso,24.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+114.2,19:57:18,Rostro no detectado,50.0%,Bajo / Disperso,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+114.9,19:57:19,Rostro no detectado,50.0%,Bajo / Disperso,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+115.4,19:57:20,Rostro no detectado,50.0%,Bajo / Disperso,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+116.0,19:57:20,Rostro no detectado,50.0%,Bajo / Disperso,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+116.6,19:57:21,Rostro no detectado,50.0%,Bajo / Disperso,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Rostro no detectado por la cámara.
+117.1,19:57:21,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+117.7,19:57:22,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+118.2,19:57:22,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,24.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+118.7,19:57:23,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,24.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+119.3,19:57:23,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,24.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+119.9,19:57:24,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+120.4,19:57:25,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+120.9,19:57:25,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,32.0,Parpadeo acelerado (Sobrecarga),0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+121.5,19:57:26,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,32.0,Parpadeo acelerado (Sobrecarga),0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+122.1,19:57:26,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+122.7,19:57:27,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+123.4,19:57:27,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+123.9,19:57:28,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+124.5,19:57:29,Sobrecarga Cognitiva / Confusión,70.0%,Adecuado / Regular,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Sobrecarga cognitiva: Alto esfuerzo mental o confusión activa.
+125.0,19:57:29,Concentrado / Enfocado,97.4%,Excelente / Alto,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+125.6,19:57:30,Concentrado / Enfocado,96.0%,Excelente / Alto,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+126.2,19:57:30,Concentrado / Enfocado,92.1%,Excelente / Alto,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+126.8,19:57:31,Concentrado / Enfocado,88.1%,Excelente / Alto,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+127.4,19:57:32,Concentrado / Enfocado,88.1%,Excelente / Alto,24.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+128.0,19:57:32,Concentrado / Enfocado,88.1%,Excelente / Alto,24.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+128.6,19:57:33,Concentrado / Enfocado,88.7%,Excelente / Alto,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+129.2,19:57:33,Concentrado / Enfocado,88.7%,Excelente / Alto,20.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+129.8,19:57:34,Concentrado / Enfocado,88.7%,Excelente / Alto,24.0,Ritmo normal,0,Tensión Detectada (Estrés/Sobrecarga),Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+130.4,19:57:35,Concentrado / Enfocado,86.1%,Excelente / Alto,28.0,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+130.9,19:57:35,Concentrado / Enfocado,82.7%,Excelente / Alto,28.2,Ritmo normal,0,Relajado / Normal,Mirando a otro lado / Desviado,Concentrado: Estado óptimo de asimilación y foco.
+131.5,19:57:36,Concentrado / Enfocado,81.5%,Excelente / Alto,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+132.1,19:57:36,Concentrado / Enfocado,83.4%,Excelente / Alto,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+132.7,19:57:37,Concentrado / Enfocado,83.4%,Excelente / Alto,28.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+133.3,19:57:37,Concentrado / Enfocado,83.4%,Excelente / Alto,24.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+133.9,19:57:38,Concentrado / Enfocado,83.4%,Excelente / Alto,24.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.
+134.5,19:57:39,Concentrado / Enfocado,83.4%,Excelente / Alto,24.0,Ritmo normal,0,Relajado / Normal,Enfocado en Pantalla,Concentrado: Estado óptimo de asimilación y foco.

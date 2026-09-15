@@ -6,7 +6,13 @@ import numpy as np
 from cognitrack.core.calibrator import BaselineCalibrator
 from cognitrack.core.classifier import CognitiveClassifier
 from cognitrack.core.temporal_aggregator import TemporalAggregator
-from cognitrack.data_models import CognitiveState, HeadPose, RawFrameFeatures
+from cognitrack.data_models import (
+    CognitiveState,
+    HeadPose,
+    NormalizedFrameFeatures,
+    RawFrameFeatures,
+    WindowFeatures,
+)
 from cognitrack.ui.visualizer import CogniTrackVisualizer
 
 
@@ -174,6 +180,29 @@ class TestPipelineSynthetic(unittest.TestCase):
         )
         self.assertEqual(rendered_hud.shape, (720, 1280, 3))
         self.assertEqual(rendered_hud.dtype, np.uint8)
+
+    def test_classifier_hysteresis_resists_single_frame_spike(self):
+        """Verifies that a 1-frame noise spike does NOT switch the confirmed cognitive state."""
+        classifier = CognitiveClassifier(hysteresis_threshold=0.55, min_dwell_frames=6)
+        classifier.current_confirmed_state = CognitiveState.FOCUSED
+
+        # Steady focused input
+        raw_foc = RawFrameFeatures(timestamp=100.0, ear_avg=0.28, mar=0.15, au4_ratio=0.30)
+        norm_foc = NormalizedFrameFeatures(timestamp=100.0, is_brow_furrowed=False)
+        win_foc = WindowFeatures(blink_rate_bpm=18.0, perclos=0.04)
+
+        for _ in range(10):
+            res = classifier.classify(raw_foc, norm_foc, win_foc, is_calibrated=True, is_calibrating=False)
+        self.assertEqual(res.state, CognitiveState.FOCUSED)
+
+        # 1-frame sudden overload noise spike
+        raw_spike = RawFrameFeatures(timestamp=101.0, ear_avg=0.28, mar=0.15, au4_ratio=0.18)
+        norm_spike = NormalizedFrameFeatures(timestamp=101.0, is_brow_furrowed=True)
+        win_spike = WindowFeatures(blink_rate_bpm=38.0, au4_tension_ratio=0.6)
+
+        res_spike = classifier.classify(raw_spike, norm_spike, win_spike, is_calibrated=True, is_calibrating=False)
+        # Hysteresis must prevent flipping state on a single noisy frame
+        self.assertEqual(res_spike.state, CognitiveState.FOCUSED)
 
 
 if __name__ == "__main__":

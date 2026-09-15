@@ -273,6 +273,14 @@ def main() -> int:
         print(f"[*] Sobrecarga Cognitiva:       {summary.overload_pct:.1f}% ({summary.overload_sec:.0f}s)")
         print(f"[*] Desinterés / Fatiga:        {summary.boredom_pct:.1f}% ({summary.boredom_sec:.0f}s)")
         print(f"[*] Dinámica Ocular:            {summary.avg_blink_rate:.1f} bpm | Bostezos: {summary.total_yawns}")
+        from cognitrack.core.longitudinal_analytics import LongitudinalAnalyticsEngine
+        long_engine = LongitudinalAnalyticsEngine()
+        long_report = long_engine.analyze_session(
+            records=session_manager.records,
+            total_duration_sec=summary.total_duration_sec,
+            session_summary=summary,
+        )
+        print(f"[*] Diagnóstico del Asistente:  «{long_report.narrative_summary}»")
         print(f"[*] Diagnóstico Global:         {summary.overall_evaluation}")
         print("[*] Recomendaciones Prácticas:")
         for rec in summary.recommendations:

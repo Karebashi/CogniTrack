@@ -1,6 +1,7 @@
 """Session recording, analytical aggregation, and human-readable CSV export engine for CogniTrack.
-Records telemetry from application startup, computes longitudinal cognitive metrics,
+Records telemetry from post-calibration active detection, computes longitudinal cognitive metrics,
 and exports accessible, fully understandable summary and time-series reports.
+Excludes calibration frames to guarantee 100% pure study telemetry.
 """
 
 import csv
@@ -50,7 +51,7 @@ class SessionSummary:
     duration_formatted: str
     total_records: int
 
-    # Time distribution percentages
+    # Time distribution percentages (post-calibration active study)
     focused_sec: float
     focused_pct: float
     overload_sec: float
@@ -123,7 +124,13 @@ class SessionManager:
         window: WindowFeatures,
         state_result: CognitiveStateResult,
     ) -> None:
-        """Thread-safe telemetry recording hook invoked on each processed frame."""
+        """Thread-safe telemetry recording hook invoked on each processed frame.
+        Excludes calibration frames so only actual study detection is logged.
+        """
+        # Baseline calibration frames must NOT be recorded as session telemetry
+        if state_result.state == CognitiveState.CALIBRATING:
+            return
+
         now = raw.timestamp if raw.timestamp > 0 else time.time()
 
         with self._lock:
@@ -156,7 +163,7 @@ class SessionManager:
                 att_val = min(att_val, 70.0)
             elif state_result.state == CognitiveState.FOCUSED:
                 att_val = max(att_val, 80.0)
-            elif state_result.state in (CognitiveState.CALIBRATING, CognitiveState.NO_FACE):
+            elif state_result.state == CognitiveState.NO_FACE:
                 att_val = 50.0
 
             if att_val >= 80.0:
@@ -183,11 +190,12 @@ class SessionManager:
                 if norm.is_brow_furrowed
                 else "Relajado / Normal"
             )
-            gaze_str = (
-                "Mirando a otro lado / Desviado"
-                if norm.is_looking_away
-                else "Enfocado en Pantalla"
-            )
+            if norm.is_note_taking:
+                gaze_str = "Toma de Notas en Cuaderno / Escritorio"
+            elif norm.is_looking_away:
+                gaze_str = "Mirando a otro lado / Desviado"
+            else:
+                gaze_str = "Enfocado en Pantalla"
 
             record = SessionRecord(
                 timestamp=now,
@@ -202,39 +210,45 @@ class SessionManager:
                 yawn_count=window.yawn_count,
                 facial_tension_label=tension_str,
                 gaze_direction_label=gaze_str,
-                diagnosis=state_result.diagnosis or "Monitoreo nominal.",
+                diagnosis=state_result.diagnosis or state_result.state.label_es,
             )
             self.records.append(record)
 
-    def get_elapsed_seconds(self) -> float:
-        """Returns total elapsed seconds since session start."""
+    def export_to_csv(self) -> Path:
+        """Exports current session state to a structured CSV file."""
         with self._lock:
-            if not self.is_active:
-                return 0.0
-            return max(0.0, time.time() - self.start_timestamp)
-
-    def get_record_count(self) -> int:
-        """Returns number of recorded datapoints."""
-        with self._lock:
-            return len(self.records)
+            summary = self._compute_summary_locked()
+            return self._export_to_csv_locked(summary)
 
     def stop_session(self, auto_export: bool = True) -> SessionSummary:
-        """Stops/pauses the active session, calculates full summary statistics,
-        and optionally exports the readable CSV file.
-        """
+        """Stops the current session, computes metrics, and optionally exports CSV."""
         with self._lock:
             self.is_active = False
             summary = self._compute_summary_locked()
             self.latest_summary = summary
 
-        if auto_export:
-            csv_path = self.export_to_csv()
-            summary.csv_export_path = str(csv_path)
+            if auto_export and len(self.records) > 0:
+                csv_path = self._export_to_csv_locked(summary)
+                summary.csv_export_path = str(csv_path)
 
-        return summary
+            return summary
+
+    def get_elapsed_seconds(self) -> float:
+        """Returns elapsed session time in seconds."""
+        with self._lock:
+            if not self.is_active:
+                if self.latest_summary is not None:
+                    return self.latest_summary.total_duration_sec
+                return 0.0
+            return max(0.0, time.time() - self.start_timestamp)
+
+    def get_record_count(self) -> int:
+        """Returns total snapshot records logged in active session."""
+        with self._lock:
+            return len(self.records)
 
     def _compute_summary_locked(self) -> SessionSummary:
-        """Calculates aggregated metrics across all recorded samples."""
+        """Internal helper calculating aggregate analytics (assumes self._lock held)."""
         now = time.time()
         start_time = self.start_timestamp
         total_sec = max(1.0, now - start_time)
@@ -276,12 +290,11 @@ class SessionManager:
                 recommendations=["Inicia el monitoreo y mantén el rostro visible frente a la cámara."],
             )
 
-        # Calculate time distributions
+        # Calculate time distributions for active detection states
         state_counts = {
             CognitiveState.FOCUSED.value: 0,
             CognitiveState.COGNITIVE_OVERLOAD.value: 0,
             CognitiveState.BOREDOM_DISTRACTION.value: 0,
-            CognitiveState.CALIBRATING.value: 0,
             CognitiveState.NO_FACE.value: 0,
         }
 
@@ -305,19 +318,17 @@ class SessionManager:
         foc_pct = round((state_counts[CognitiveState.FOCUSED.value] / n) * 100.0, 1)
         ovr_pct = round((state_counts[CognitiveState.COGNITIVE_OVERLOAD.value] / n) * 100.0, 1)
         bor_pct = round((state_counts[CognitiveState.BOREDOM_DISTRACTION.value] / n) * 100.0, 1)
-        cal_pct = round((state_counts[CognitiveState.CALIBRATING.value] / n) * 100.0, 1)
         nof_pct = round((state_counts[CognitiveState.NO_FACE.value] / n) * 100.0, 1)
 
         foc_sec = round((foc_pct / 100.0) * total_sec, 1)
         ovr_sec = round((ovr_pct / 100.0) * total_sec, 1)
         bor_sec = round((bor_pct / 100.0) * total_sec, 1)
-        cal_sec = round((cal_pct / 100.0) * total_sec, 1)
         nof_sec = round((nof_pct / 100.0) * total_sec, 1)
 
         avg_att = round(att_sum / n, 1)
         avg_bpm = round(bpm_sum / n, 1)
         tension_pct = round((tension_count / n) * 100.0, 1)
-        off_pct = round((off_count := off_screen_count / n) * 100.0, 1)
+        off_pct = round((off_screen_count / n) * 100.0, 1)
 
         # Dominant state
         valid_states = {
@@ -342,7 +353,7 @@ class SessionManager:
         return SessionSummary(
             start_time_str=start_str,
             end_time_str=end_str,
-            total_duration_sec=round(total_sec, 1),
+            total_duration_sec=total_sec,
             duration_formatted=duration_fmt,
             total_records=n,
             focused_sec=foc_sec,
@@ -351,15 +362,15 @@ class SessionManager:
             overload_pct=ovr_pct,
             boredom_sec=bor_sec,
             boredom_pct=bor_pct,
-            calibrating_sec=cal_sec,
-            calibrating_pct=cal_pct,
+            calibrating_sec=0.0,
+            calibrating_pct=0.0,
             no_face_sec=nof_sec,
             no_face_pct=nof_pct,
             avg_attention_score=avg_att,
             avg_blink_rate=avg_bpm,
-            total_blinks_estimated=max(self._total_blinks_est, int((avg_bpm / 60.0) * total_sec)),
+            total_blinks_estimated=self._total_blinks_est,
             total_yawns=max_yawns,
-            avg_perclos_pct=round(min(100.0, (bor_pct * 0.4)), 1),
+            avg_perclos_pct=round(max(0.0, min(100.0, (100.0 - avg_att) * 0.4)), 1),
             brow_tension_pct=tension_pct,
             off_screen_pct=off_pct,
             dominant_state=dominant_state,
@@ -378,123 +389,142 @@ class SessionManager:
         off_pct: float,
         total_sec: float,
     ) -> Tuple[str, List[str]]:
-        """Generates clear, pedagogical, and actionable Spanish diagnostics."""
+        """Generates clear, pedagogical feedback based on session metrics."""
         recs: List[str] = []
 
-        if foc_pct >= 65.0 and avg_att >= 75.0:
-            evaluation = (
-                f"¡Excelente sesión de estudio! Mantuviste un alto nivel de concentración "
-                f"durante el {foc_pct:.0f}% del tiempo con un índice de atención promedio del {avg_att:.0f}%."
+        if foc_pct >= 65.0:
+            eval_text = (
+                f"¡Excelente sesión de estudio! Mantuviste un alto nivel de concentración ({foc_pct:.0f}% del tiempo) "
+                f"con una atención promedio de {avg_att:.0f}%. Tu asimilación de contenidos fue óptima."
             )
-            recs.append("Mantén tu ritmo actual utilizando bloques de trabajo continuo (ej. técnica Pomodoro de 25-30 min).")
-            if ovr_pct > 15.0:
-                recs.append("Tuviste momentos breves de sobrecarga cognitiva; asegúrate de tomar descansos cortos entre temas complejos.")
-            else:
-                recs.append("Tu nivel de fatiga y distracción fue mínimo. Excelente rendimiento.")
-
+            recs.append("Continúa utilizando bloques de estudio enfocados como el de esta sesión.")
+            recs.append("Asegúrate de tomar un descanso breve de 5 a 10 minutos antes de tu siguiente bloque.")
         elif ovr_pct >= 35.0 or tension_pct >= 40.0:
-            evaluation = (
-                f"Se detectó un nivel elevado de sobrecarga cognitiva y tensión mental ({ovr_pct:.0f}% del tiempo). "
-                f"Es probable que el contenido actual sea de alta dificultad o requiera mayor esfuerzo de asimilación."
+            eval_text = (
+                f"Se detectaron episodios recurrentes de sobrecarga cognitiva ({ovr_pct:.0f}% del tiempo). "
+                "Tu rostro reflejó tensión muscular en el entrecejo y una tasa de parpadeo alterada, indicando "
+                "un esfuerzo mental elevado o dificultad para asimilar el material."
             )
-            recs.append("Realiza una pausa activa de 5 minutos para relajar la vista y la postura corporal.")
-            recs.append("Divide el material de estudio en conceptos o partes más pequeñas y digeribles.")
-            recs.append("Aplica la regla 20-20-20 (cada 20 min, mira un objeto a 20 pies durante 20 segundos) para reducir la tensión ocular.")
-
-        elif bor_pct >= 30.0 or yawns >= 2 or off_pct >= 35.0:
-            evaluation = (
-                f"Se identificaron signos de desinterés, distracción visual o fatiga ({bor_pct:.0f}% del tiempo). "
-                f"Hubo {yawns} bostezo(s) detectado(s) y la mirada estuvo fuera de pantalla un {off_pct:.0f}% del tiempo."
+            recs.append("Divide los conceptos complejos en pasos más pequeños y toma notas a mano.")
+            recs.append("Aplica la regla 20-20-20 (mira a 6 metros durante 20 segundos cada 20 minutos).")
+            recs.append("Considera realizar pausas activas cuando sientas tensión en el entrecejo.")
+        elif bor_pct >= 35.0 or off_pct >= 40.0 or yawns >= 2:
+            eval_text = (
+                f"La sesión mostró signos de fatiga y dispersión atencional ({bor_pct:.0f}% de desinterés). "
+                f"Desviaste la mirada con frecuencia ({off_pct:.0f}% del tiempo) o se detectaron signos de somnolencia."
             )
-            recs.append("Toma un descanso para hidratarte, estirarte y oxigenar tu cuerpo.")
-            recs.append("Cambia a un formato de aprendizaje más interactivo o práctico (ejercicios, videos breves o resúmenes).")
-            recs.append("Verifica la iluminación ambiental y la ergonomía de tu estación de trabajo.")
-
+            recs.append("Cambia a un formato de estudio más interactivo (ejercicios, cuestionarios rápidos).")
+            recs.append("Estudia en un ambiente bien iluminado y ventilado para evitar la somnolencia.")
+            recs.append("Si sientes cansancio acumulado, realiza una caminata corta o bebe un vaso de agua.")
         else:
-            evaluation = (
-                f"Sesión con dinamismo mixto. Nivel de atención global del {avg_att:.0f}%, "
-                f"con {foc_pct:.0f}% de tiempo concentrado y {ovr_pct:.0f}% de esfuerzo cognitivo."
+            eval_text = (
+                f"Sesión con desempeño balanceado ({foc_pct:.0f}% concentración, {ovr_pct:.0f}% sobrecarga, {bor_pct:.0f}% fatiga). "
+                f"Atención general del {avg_att:.0f}%."
             )
-            recs.append("Continúa monitoreando tus sesiones para identificar tus mejores horarios de concentración.")
-            recs.append("Asegúrate de regular los intervalos de descanso antes de que aparezcan signos de fatiga.")
+            recs.append("Mantén una postura erguida y una distancia de 50-70 cm frente a la pantalla.")
+            recs.append("Monitorea tus momentos de mayor energía durante el día para programar temas difíciles.")
 
-        return evaluation, recs
+        return eval_text, recs
 
-    def export_to_csv(self, custom_path: Optional[str] = None) -> Path:
-        """Exports a human-friendly, highly accessible CSV report with
-        both an Executive Summary block and Spanish descriptive time-series table.
-        Uses UTF-8 with BOM (utf-8-sig) so Microsoft Excel opens accents perfectly.
-        """
+    def _export_to_csv_locked(self, summary: SessionSummary) -> Path:
+        """Exports human-readable structured CSV report."""
         self.output_dir.mkdir(parents=True, exist_ok=True)
+        timestamp_slug = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"reporte_cognitrack_{timestamp_slug}.csv"
+        file_path = self.output_dir / filename
 
-        if custom_path:
-            target_path = Path(custom_path)
-            target_path.parent.mkdir(parents=True, exist_ok=True)
-        else:
-            timestamp_str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            target_path = self.output_dir / f"reporte_cognitrack_{timestamp_str}.csv"
-
-        with self._lock:
-            summary = self.latest_summary or self._compute_summary_locked()
-            records_copy = list(self.records)
-
-        with open(target_path, mode="w", newline="", encoding="utf-8-sig") as f:
+        with open(file_path, mode="w", newline="", encoding="utf-8-sig") as f:
             writer = csv.writer(f)
 
-            # 1. Executive Summary Header Block
-            writer.writerow(["# =============================================================================="])
-            writer.writerow(["# COGNITRACK - REPORTE DE SESIÓN Y ESTADO COGNITIVO"])
-            writer.writerow(["# =============================================================================="])
-            writer.writerow([f"# Fecha de Inicio: {summary.start_time_str}"])
-            writer.writerow([f"# Fecha de Cierre: {summary.end_time_str}"])
-            writer.writerow([f"# Duración Total:  {summary.duration_formatted} ({summary.total_duration_sec:.0f} segundos)"])
-            writer.writerow([f"# Total Registros: {summary.total_records} muestras temporales"])
-            writer.writerow(["# ------------------------------------------------------------------------------"])
-            writer.writerow(["# RESUMEN DE ESTADO Y ATENCIÓN"])
-            writer.writerow([f"# Índice de Atención Promedio: {summary.avg_attention_score:.1f}%"])
-            writer.writerow([f"# Estado Predominante:         {summary.dominant_state}"])
-            writer.writerow([f"# Tiempo Concentrado/Enfocado: {summary.focused_pct:.1f}% ({summary.focused_sec:.0f} s)"])
-            writer.writerow([f"# Tiempo en Sobrecarga/Estrés: {summary.overload_pct:.1f}% ({summary.overload_sec:.0f} s)"])
-            writer.writerow([f"# Tiempo en Desinterés/Fatiga: {summary.boredom_pct:.1f}% ({summary.boredom_sec:.0f} s)"])
-            writer.writerow([f"# Tiempo Calibrando / Inicial: {summary.calibrating_pct:.1f}% ({summary.calibrating_sec:.0f} s)"])
-            writer.writerow(["# ------------------------------------------------------------------------------"])
-            writer.writerow(["# BIOMETRÍA Y DINÁMICA OCULAR"])
-            writer.writerow([f"# Parpadeos Totales Estimados: {summary.total_blinks_estimated}"])
-            writer.writerow([f"# Frecuencia Media Parpadeo:   {summary.avg_blink_rate:.1f} por minuto"])
-            writer.writerow([f"# Bostezos Detectados:         {summary.total_yawns}"])
-            writer.writerow([f"# Tensión en Entrecejo (AU4):  {summary.brow_tension_pct:.1f}% del tiempo"])
-            writer.writerow([f"# Mirada Fuera de Pantalla:    {summary.off_screen_pct:.1f}% del tiempo"])
-            writer.writerow(["# ------------------------------------------------------------------------------"])
-            writer.writerow([f"# DIAGNÓSTICO: {summary.overall_evaluation}"])
-            for idx, rec in enumerate(summary.recommendations, 1):
-                writer.writerow([f"# RECOMENDACIÓN {idx}: {rec}"])
-            writer.writerow(["# =============================================================================="])
-            writer.writerow([])  # Blank separator line
+            # 1. Header & Metadata
+            writer.writerow(["================================================================="])
+            writer.writerow(["                  REPORTE ANALÍTICO COGNITRACK                  "])
+            writer.writerow(["     Sistema No Invasivo de Monitoreo de Sobrecarga y Fatiga    "])
+            writer.writerow(["================================================================="])
+            writer.writerow([])
+            writer.writerow(["--- RESUMEN EJECUTIVO DE LA SESIÓN ---"])
+            writer.writerow(["Fecha y Hora de Inicio", summary.start_time_str])
+            writer.writerow(["Fecha y Hora de Fin", summary.end_time_str])
+            writer.writerow(["Duración de la Sesión", summary.duration_formatted])
+            writer.writerow(["Total de Mediciones Registradas", summary.total_records])
+            writer.writerow(["Estado Cognitivo Dominante", summary.dominant_state])
+            writer.writerow(["Puntuación de Atención Promedio", f"{summary.avg_attention_score:.1f} / 100"])
+            writer.writerow([])
 
-            # 2. Friendly Table Header
+            # 2. Distribution of Cognitive States
+            writer.writerow(["--- DISTRIBUCIÓN DEL TIEMPO POR ESTADO COGNITIVO ---"])
+            writer.writerow(["Estado", "Tiempo Estimado", "Porcentaje (%)", "Significado"])
             writer.writerow([
-                "Segundo_Sesion",
-                "Hora_Registro",
-                "Estado_Cognitivo",
-                "Nivel_Atencion_Pct",
-                "Calificacion_Atencion",
-                "Parpadeos_Por_Minuto",
-                "Estado_Parpadeo",
-                "Bostezos_Acumulados",
-                "Tension_Facial_Estres",
-                "Orientacion_Mirada",
-                "Diagnostico_Momento",
+                "Concentrado / Enfocado",
+                f"{summary.focused_sec:.1f} s",
+                f"{summary.focused_pct:.1f}%",
+                "Asimilación activa y comprensión fluida",
+            ])
+            writer.writerow([
+                "Sobrecarga Cognitiva",
+                f"{summary.overload_sec:.1f} s",
+                f"{summary.overload_pct:.1f}%",
+                "Alto esfuerzo mental, confusión o estrés visual",
+            ])
+            writer.writerow([
+                "Desinterés / Fatiga",
+                f"{summary.boredom_sec:.1f} s",
+                f"{summary.boredom_pct:.1f}%",
+                "Pérdida de atención, cansancio o somnolencia",
+            ])
+            writer.writerow([
+                "Rostro No Detectado",
+                f"{summary.no_face_sec:.1f} s",
+                f"{summary.no_face_pct:.1f}%",
+                "Usuario ausente o fuera de cuadro",
+            ])
+            writer.writerow([])
+
+            # 3. Biometric Indicators
+            writer.writerow(["--- INDICADORES BIOMÉTRICOS AGREGADOS ---"])
+            writer.writerow(["Indicador", "Valor Promedio", "Interpretación"])
+            writer.writerow([
+                "Tasa de Parpadeo Media",
+                f"{summary.avg_blink_rate:.1f} parpadeos/min",
+                "10-25 bpm: Normal | >30 bpm: Sobrecarga | <7 bpm: Fijación",
+            ])
+            writer.writerow(["Parpadeos Totales Estimados", summary.total_blinks_estimated, "Eventos de cierre ocular completo"])
+            writer.writerow(["Bostezos Detectados", summary.total_yawns, "Signo directo de cansancio o somnolencia"])
+            writer.writerow(["Tiempo con Tensión en Ceño (AU4)", f"{summary.brow_tension_pct:.1f}%", "Fruncimiento de entrecejo / concentración forzada"])
+            writer.writerow(["Tiempo Mirando Fuera de Pantalla", f"{summary.off_screen_pct:.1f}%", "Mirada desviada / distracción"])
+            writer.writerow([])
+
+            # 4. Evaluation & Pedagogical Recommendations
+            writer.writerow(["--- EVALUACIÓN CUALITATIVA Y RECOMENDACIONES ---"])
+            writer.writerow(["Diagnóstico", summary.overall_evaluation])
+            for i, rec in enumerate(summary.recommendations, 1):
+                writer.writerow([f"Consejo {i}", rec])
+            writer.writerow([])
+
+            # 5. Granular Time-Series Telemetry Table
+            writer.writerow(["--- REGISTRO DETALLADO MINUTO A MINUTO (CRONOLOGÍA) ---"])
+            writer.writerow([
+                "Marca de Tiempo",
+                "Segundos Transcurridos",
+                "Estado Cognitivo",
+                "Puntaje Atención (0-100)",
+                "Nivel de Atención",
+                "Parpadeos (BPM)",
+                "Evaluación Parpadeo",
+                "Bostezos Acumulados",
+                "Tensión Facial (AU4)",
+                "Dirección de Mirada",
+                "Diagnóstico Explicable (XAI)",
             ])
 
-            # 3. Friendly Data Rows
-            for r in records_copy:
+            for r in self.records:
                 writer.writerow([
-                    f"{r.elapsed_sec:.1f}",
                     r.time_str,
+                    f"{r.elapsed_sec:.1f}",
                     r.state_label_es,
-                    f"{r.attention_pct:.1f}%",
+                    r.attention_pct,
                     r.attention_rating,
-                    f"{r.blink_rate_bpm:.1f}",
+                    r.blink_rate_bpm,
                     r.blink_rating,
                     r.yawn_count,
                     r.facial_tension_label,
@@ -502,4 +532,4 @@ class SessionManager:
                     r.diagnosis,
                 ])
 
-        return target_path
+        return file_path

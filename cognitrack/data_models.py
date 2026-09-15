@@ -1,15 +1,15 @@
-"""Data models and typed structures for the CogniTrack pipeline.
-Provides immutable dataclasses for frame metrics, baseline profiles, and cognitive states.
+"""Core data models, dataclasses, and domain enumerations for CogniTrack.
+Provides strongly-typed schemas for raw biometric telemetry, normalized metrics,
+temporal window features, and inferred cognitive states.
 """
 
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Dict, List, Optional
-import time
 
 
 class CognitiveState(str, Enum):
-    """Core cognitive and engagement states recognized by the system."""
+    """Primary cognitive states identified by CogniTrack inference engine."""
     FOCUSED = "focused"
     COGNITIVE_OVERLOAD = "cognitive_overload"
     BOREDOM_DISTRACTION = "boredom_distraction"
@@ -18,25 +18,24 @@ class CognitiveState(str, Enum):
 
     @property
     def label_es(self) -> str:
-        """Human-readable Spanish label for UI and research reports."""
+        """User-facing Spanish localized label."""
         labels = {
-            CognitiveState.FOCUSED: "Concentrado / Enfocado",
-            CognitiveState.COGNITIVE_OVERLOAD: "Sobrecarga Cognitiva / Confusión",
-            CognitiveState.BOREDOM_DISTRACTION: "Aburrimiento / Distracción / Fatiga",
-            CognitiveState.CALIBRATING: "Calibrando Línea Base...",
-            CognitiveState.NO_FACE: "Rostro no detectado",
+            CognitiveState.FOCUSED: "Concentrado",
+            CognitiveState.COGNITIVE_OVERLOAD: "Sobrecarga Cognitiva",
+            CognitiveState.BOREDOM_DISTRACTION: "Desinterés / Fatiga",
+            CognitiveState.CALIBRATING: "Calibrando Línea Base",
+            CognitiveState.NO_FACE: "Rostro No Detectado",
         }
-        return labels.get(self, self.value)
+        return labels[self]
 
 
 @dataclass(frozen=True)
 class HeadPose:
-    """Euler angles in degrees estimated via solvePnP."""
-    pitch: float = 0.0  # Up (+) / Down (-)
-    yaw: float = 0.0    # Right (+) / Left (-)
-    roll: float = 0.0   # Tilt Right (+) / Tilt Left (-)
+    """3D Head rotation angles in degrees (Pitch, Yaw, Roll)."""
+    pitch: float = 0.0  # Positive: Up, Negative: Down
+    yaw: float = 0.0    # Positive: Right, Negative: Left
+    roll: float = 0.0   # Positive: Tilt Right, Negative: Tilt Left
 
-    @property
     def is_aligned(self) -> bool:
         """Returns True if the head is roughly oriented towards the screen."""
         return abs(self.yaw) <= 22.0 and -18.0 <= self.pitch <= 20.0
@@ -74,6 +73,7 @@ class BaselineProfile:
     roll_std: float = 3.0
     samples_count: int = 0
     duration_sec: float = 0.0
+    quality_score: float = 100.0
 
 
 @dataclass(frozen=True)
@@ -90,6 +90,7 @@ class NormalizedFrameFeatures:
     is_mouth_open: bool = False
     is_brow_furrowed: bool = False
     is_looking_away: bool = False
+    is_note_taking: bool = False  # Focused writing/reading posture on desk/notebook
 
 
 @dataclass
@@ -107,33 +108,17 @@ class WindowFeatures:
     head_pitch_std: float = 0.0
     head_roll_std: float = 0.0
     off_screen_gaze_ratio: float = 0.0
+    note_taking_ratio: float = 0.0
     mean_pitch_delta: float = 0.0
-
-    def to_dict(self) -> Dict[str, float]:
-        """Convert metrics to dictionary for logging / ML inference."""
-        return {
-            "window_duration_sec": self.window_duration_sec,
-            "blink_rate_bpm": self.blink_rate_bpm,
-            "mean_blink_duration_ms": self.mean_blink_duration_ms,
-            "perclos": self.perclos,
-            "yawn_count": float(self.yawn_count),
-            "yawn_frequency_ypm": self.yawn_frequency_ypm,
-            "au4_tension_ratio": self.au4_tension_ratio,
-            "head_yaw_std": self.head_yaw_std,
-            "head_pitch_std": self.head_pitch_std,
-            "head_roll_std": self.head_roll_std,
-            "off_screen_gaze_ratio": self.off_screen_gaze_ratio,
-            "mean_pitch_delta": self.mean_pitch_delta,
-        }
 
 
 @dataclass
 class CognitiveStateResult:
-    """Final output of the inference engine for a given frame/time step."""
+    """Output prediction produced by the cognitive inference engine."""
     state: CognitiveState
     confidence: float
     state_probabilities: Dict[str, float] = field(default_factory=dict)
     triggers: List[str] = field(default_factory=list)
     diagnosis: str = ""
-    timestamp: float = field(default_factory=time.time)
+    timestamp: float = 0.0
     window_features: Optional[WindowFeatures] = None

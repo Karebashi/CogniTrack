@@ -1,34 +1,52 @@
 """Interactive Session Summary Dialog for CogniTrack.
 Displays comprehensive tracking results, time breakdown, attention index,
-biometrics, and diagnostic recommendations with quick actions to view the exported CSV.
+biometrics, and longitudinal analytics narrative for personal study assistance.
 """
 
 import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 import customtkinter as ctk
 
-from cognitrack.core.session_manager import SessionSummary
+from cognitrack.core.longitudinal_analytics import (
+    LongitudinalAnalyticsEngine,
+    LongitudinalStudyReport,
+)
+from cognitrack.core.session_manager import SessionRecord, SessionSummary
 
 
 class SessionSummaryWindow(ctk.CTkToplevel):
-    """Modal dialog displaying the final tracking state and session diagnostics."""
+    """Modal dialog displaying final tracking state and longitudinal study assistant analysis."""
 
     def __init__(
         self,
         parent: ctk.CTk,
         summary: SessionSummary,
+        records: Optional[List[SessionRecord]] = None,
+        longitudinal_report: Optional[LongitudinalStudyReport] = None,
     ) -> None:
         super().__init__(parent)
         self.summary = summary
         self.parent = parent
+        self.records = records or []
 
-        self.title("CogniTrack - Estado Final de Trackeo y Resumen de Sesión")
-        self.geometry("780x680")
-        self.minsize(700, 600)
+        # Generate or assign longitudinal report
+        if longitudinal_report is not None:
+            self.longitudinal_report = longitudinal_report
+        else:
+            engine = LongitudinalAnalyticsEngine()
+            self.longitudinal_report = engine.analyze_session(
+                records=self.records,
+                total_duration_sec=self.summary.total_duration_sec,
+                session_summary=self.summary,
+            )
+
+        self.title("CogniTrack - Asistente Personal de Estudio y Resumen Analítico")
+        self.geometry("820x720")
+        self.minsize(740, 620)
 
         # Make dialog float on top of main window
         self.attributes("-topmost", True)
@@ -49,20 +67,16 @@ class SessionSummaryWindow(ctk.CTkToplevel):
 
         # 1. Header Banner
         header = ctk.CTkFrame(container, fg_color="#27272a", corner_radius=10)
-        header.grid(row=0, column=0, sticky="ew", padx=16, pady=(16, 12))
+        header.grid(row=0, column=0, sticky="ew", padx=16, pady=(16, 10))
         header.grid_columnconfigure(1, weight=1)
 
-        icon_lbl = ctk.CTkLabel(
-            header,
-            text="📊",
-            font=ctk.CTkFont(size=32),
-        )
-        icon_lbl.grid(row=0, column=0, rowspan=2, padx=(16, 10), pady=12)
+        icon_lbl = ctk.CTkLabel(header, text="🎓", font=ctk.CTkFont(size=36))
+        icon_lbl.grid(row=0, column=0, rowspan=2, padx=(16, 12), pady=12)
 
         title_lbl = ctk.CTkLabel(
             header,
-            text="ESTADO FINAL DE TRACKEO COGNITIVO",
-            font=ctk.CTkFont(family="Helvetica", size=18, weight="bold"),
+            text="ASISTENTE PERSONAL DE ESTUDIO - REPORTE ANALÍTICO",
+            font=ctk.CTkFont(family="Helvetica", size=17, weight="bold"),
             text_color="#38bdf8",
         )
         title_lbl.grid(row=0, column=1, sticky="w", padx=0, pady=(10, 0))
@@ -132,14 +146,54 @@ class SessionSummaryWindow(ctk.CTkToplevel):
             bg_color="#1e293b",
         )
 
-        # 3. Distribution Bars Panel
+        # 3. Longitudinal Chronological Narrative Box (Student Assistant Insights)
+        long_box = ctk.CTkFrame(container, fg_color="#1e293b", corner_radius=10, border_width=1, border_color="#38bdf8")
+        long_box.grid(row=2, column=0, sticky="ew", padx=16, pady=8)
+        long_box.grid_columnconfigure(0, weight=1)
+
+        ctk.CTkLabel(
+            long_box,
+            text="🧠 DIAGNÓSTICO CRONOLÓGICO DEL ASISTENTE DE ESTUDIO",
+            font=ctk.CTkFont(size=13, weight="bold"),
+            text_color="#38bdf8",
+        ).grid(row=0, column=0, sticky="w", padx=14, pady=(10, 4))
+
+        narrative_card = ctk.CTkFrame(long_box, fg_color="#0f172a", corner_radius=8)
+        narrative_card.grid(row=1, column=0, sticky="ew", padx=14, pady=6)
+        narrative_card.grid_columnconfigure(0, weight=1)
+
+        ctk.CTkLabel(
+            narrative_card,
+            text=f"«{self.longitudinal_report.narrative_summary}»",
+            font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"),
+            text_color="#f8fafc",
+            wraplength=740,
+            justify="left",
+        ).grid(row=0, column=0, sticky="w", padx=14, pady=12)
+
+        # 4. Timeline Progression Segments (if available)
+        if self.longitudinal_report.timeline_segments:
+            seg_frame = ctk.CTkFrame(long_box, fg_color="transparent")
+            seg_frame.grid(row=2, column=0, sticky="ew", padx=14, pady=(0, 10))
+            seg_frame.grid_columnconfigure(tuple(range(len(self.longitudinal_report.timeline_segments))), weight=1)
+
+            for s_idx, seg in enumerate(self.longitudinal_report.timeline_segments[:6]):
+                col_box = ctk.CTkFrame(seg_frame, fg_color="#1e1e24", corner_radius=6)
+                col_box.grid(row=0, column=s_idx, sticky="nsew", padx=3, pady=2)
+                col_box.grid_columnconfigure(0, weight=1)
+
+                ctk.CTkLabel(col_box, text=seg.label, font=ctk.CTkFont(size=10, weight="bold"), text_color="#94a3b8").grid(row=0, column=0, pady=(4, 0))
+                ctk.CTkLabel(col_box, text=f"{seg.avg_attention:.0f}%", font=ctk.CTkFont(size=13, weight="bold"), text_color="#38bdf8").grid(row=1, column=0)
+                ctk.CTkLabel(col_box, text=f"PERCLOS: {seg.avg_perclos_pct:.0f}%", font=ctk.CTkFont(size=9), text_color="#cbd5e1").grid(row=2, column=0, pady=(0, 4))
+
+        # 5. Distribution Bars Panel
         dist_frame = ctk.CTkFrame(container, fg_color="#27272a", corner_radius=10)
-        dist_frame.grid(row=2, column=0, sticky="ew", padx=16, pady=8)
+        dist_frame.grid(row=3, column=0, sticky="ew", padx=16, pady=8)
         dist_frame.grid_columnconfigure(1, weight=1)
 
         ctk.CTkLabel(
             dist_frame,
-            text="DISTRIBUCIÓN DEL TIEMPO EN SESIÓN",
+            text="DISTRIBUCIÓN GLOBAL DEL TIEMPO EN SESIÓN",
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#cbd5e1",
         ).grid(row=0, column=0, columnspan=3, sticky="w", padx=14, pady=(10, 6))
@@ -165,9 +219,9 @@ class SessionSummaryWindow(ctk.CTkToplevel):
         p_bor.set(self.summary.boredom_pct / 100.0)
         ctk.CTkLabel(dist_frame, text=f"{self.summary.boredom_pct:.1f}%", width=55, font=ctk.CTkFont(size=12, weight="bold")).grid(row=3, column=2, padx=10, pady=(3, 10))
 
-        # 4. Biometrics and Ergonomics summary
+        # 6. Biometrics and Ergonomics summary
         bio_frame = ctk.CTkFrame(container, fg_color="#27272a", corner_radius=10)
-        bio_frame.grid(row=3, column=0, sticky="ew", padx=16, pady=8)
+        bio_frame.grid(row=4, column=0, sticky="ew", padx=16, pady=8)
         bio_frame.grid_columnconfigure((0, 1, 2, 3), weight=1)
 
         ctk.CTkLabel(
@@ -182,63 +236,52 @@ class SessionSummaryWindow(ctk.CTkToplevel):
         self._create_bio_stat(bio_frame, 2, "⚡ Tensión Ceño (AU4)", f"{self.summary.brow_tension_pct:.0f}%", "del tiempo")
         self._create_bio_stat(bio_frame, 3, "👀 Mirada Desviada", f"{self.summary.off_screen_pct:.0f}%", "del tiempo")
 
-        # 5. Diagnostic & Recommendations Box
-        diag_frame = ctk.CTkFrame(container, fg_color="#1e293b", corner_radius=10, border_width=1, border_color="#38bdf8")
-        diag_frame.grid(row=4, column=0, sticky="ew", padx=16, pady=8)
+        # 7. Recommendations list
+        diag_frame = ctk.CTkFrame(container, fg_color="#27272a", corner_radius=10)
+        diag_frame.grid(row=5, column=0, sticky="ew", padx=16, pady=8)
         diag_frame.grid_columnconfigure(0, weight=1)
 
         ctk.CTkLabel(
             diag_frame,
-            text="💡 EVALUACIÓN GLOBAL Y RECOMENDACIONES",
-            font=ctk.CTkFont(size=13, weight="bold"),
-            text_color="#38bdf8",
+            text="💡 RECOMENDACIONES DE ESTUDIO Y ERGONOMÍA",
+            font=ctk.CTkFont(size=12, weight="bold"),
+            text_color="#facc15",
         ).grid(row=0, column=0, sticky="w", padx=14, pady=(10, 4))
-
-        eval_lbl = ctk.CTkLabel(
-            diag_frame,
-            text=self.summary.overall_evaluation,
-            font=ctk.CTkFont(size=12),
-            text_color="#f8fafc",
-            wraplength=680,
-            justify="left",
-        )
-        eval_lbl.grid(row=1, column=0, sticky="w", padx=14, pady=(0, 6))
 
         for idx, rec in enumerate(self.summary.recommendations, 1):
             rec_lbl = ctk.CTkLabel(
                 diag_frame,
                 text=f"• {rec}",
                 font=ctk.CTkFont(size=11),
-                text_color="#94a3b8",
-                wraplength=680,
+                text_color="#e2e8f0",
+                wraplength=740,
                 justify="left",
             )
-            rec_lbl.grid(row=1 + idx, column=0, sticky="w", padx=18, pady=2)
+            rec_lbl.grid(row=idx, column=0, sticky="w", padx=16, pady=2)
 
-        # Spacer in diag frame
-        ctk.CTkLabel(diag_frame, text="").grid(row=10, column=0, pady=2)
+        ctk.CTkLabel(diag_frame, text="").grid(row=len(self.summary.recommendations) + 1, column=0, pady=2)
 
-        # 6. CSV Export Confirmation Bar
+        # 8. CSV Export Bar
         csv_bar = ctk.CTkFrame(container, fg_color="#182738", corner_radius=8)
-        csv_bar.grid(row=5, column=0, sticky="ew", padx=16, pady=8)
+        csv_bar.grid(row=6, column=0, sticky="ew", padx=16, pady=8)
         csv_bar.grid_columnconfigure(0, weight=1)
 
         csv_file_name = Path(self.summary.csv_export_path).name if self.summary.csv_export_path else "reporte_cognitrack.csv"
         ctk.CTkLabel(
             csv_bar,
-            text=f"📁 Reporte CSV generado: {csv_file_name}",
+            text=f"📁 Reporte CSV exportado: {csv_file_name}",
             font=ctk.CTkFont(size=11, weight="bold"),
             text_color="#38bdf8",
         ).grid(row=0, column=0, sticky="w", padx=14, pady=6)
 
-        # 7. Action Toolbar (Buttons)
+        # 9. Action Toolbar (Buttons)
         btn_bar = ctk.CTkFrame(container, fg_color="transparent")
-        btn_bar.grid(row=6, column=0, sticky="ew", padx=16, pady=(8, 16))
+        btn_bar.grid(row=7, column=0, sticky="ew", padx=16, pady=(8, 16))
         btn_bar.grid_columnconfigure((0, 1, 2, 3), weight=1)
 
         btn_open_csv = ctk.CTkButton(
             btn_bar,
-            text="📄 Abrir Archivo CSV",
+            text="📄 Abrir CSV",
             command=self._open_csv_file,
             fg_color="#0284c7",
             hover_color="#0369a1",
@@ -271,7 +314,7 @@ class SessionSummaryWindow(ctk.CTkToplevel):
 
         btn_close = ctk.CTkButton(
             btn_bar,
-            text="✓ Cerrar y Continuar",
+            text="✓ Cerrar",
             command=self.destroy,
             fg_color="#10b981",
             hover_color="#059669",
@@ -334,7 +377,7 @@ class SessionSummaryWindow(ctk.CTkToplevel):
         ctk.CTkLabel(cell, text=sub, font=ctk.CTkFont(size=10), text_color="#64748b").grid(row=2, column=0, padx=4, pady=(0, 6))
 
     def _open_csv_file(self) -> None:
-        """Opens the exported CSV file in the default system viewer (Excel, Notepad, etc.)."""
+        """Opens the exported CSV file in the default system viewer."""
         if self.summary.csv_export_path and os.path.exists(self.summary.csv_export_path):
             try:
                 if sys.platform == "win32":
@@ -361,25 +404,24 @@ class SessionSummaryWindow(ctk.CTkToplevel):
             print(f"[ERROR] Could not open reports folder: {e}", file=sys.stderr)
 
     def _copy_summary_to_clipboard(self) -> None:
-        """Copies plain-text executive summary to OS clipboard."""
+        """Copies plain-text executive summary with narrative to OS clipboard."""
         lines = [
             "=" * 60,
-            "COGNITRACK - REPORTE DE SESIÓN Y ESTADO COGNITIVO",
+            "COGNITRACK - ASISTENTE PERSONAL DE ESTUDIO",
             "=" * 60,
             f"Duración: {self.summary.duration_formatted} ({self.summary.start_time_str} - {self.summary.end_time_str})",
             f"Índice de Atención Promedio: {self.summary.avg_attention_score:.1f}%",
             f"Estado Predominante: {self.summary.dominant_state}",
-            f"Tiempo Concentrado: {self.summary.focused_pct:.1f}% ({self.summary.focused_sec:.0f}s)",
-            f"Tiempo en Sobrecarga: {self.summary.overload_pct:.1f}% ({self.summary.overload_sec:.0f}s)",
-            f"Tiempo en Fatiga/Desinterés: {self.summary.boredom_pct:.1f}% ({self.summary.boredom_sec:.0f}s)",
-            f"Parpadeo Promedio: {self.summary.avg_blink_rate:.1f} bpm | Bostezos: {self.summary.total_yawns}",
-            f"Diagnóstico: {self.summary.overall_evaluation}",
-            "Recomendaciones:",
+            "",
+            "DIAGNÓSTICO CRONOLÓGICO DEL ASISTENTE:",
+            f"«{self.longitudinal_report.narrative_summary}»",
+            "",
+            "DISTRIBUCIÓN DEL TIEMPO:",
+            f"  • Concentrado: {self.summary.focused_pct:.1f}% ({self.summary.focused_sec:.0f}s)",
+            f"  • Sobrecarga: {self.summary.overload_pct:.1f}% ({self.summary.overload_sec:.0f}s)",
+            f"  • Fatiga/Desinterés: {self.summary.boredom_pct:.1f}% ({self.summary.boredom_sec:.0f}s)",
+            "=" * 60,
         ]
-        for r in self.summary.recommendations:
-            lines.append(f"  • {r}")
-        lines.append("=" * 60)
-
         text = "\n".join(lines)
         self.clipboard_clear()
         self.clipboard_append(text)
