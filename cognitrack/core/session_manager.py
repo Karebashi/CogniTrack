@@ -1,14 +1,10 @@
-"""Session recording, analytical aggregation, and human-readable CSV export engine for CogniTrack.
-Records telemetry from post-calibration active detection, computes longitudinal cognitive metrics,
-and exports accessible, fully understandable summary and time-series reports.
-Excludes calibration frames to guarantee 100% pure study telemetry.
-"""
+"""Thread-safe session telemetry recording and CSV report export."""
 
 import csv
 import os
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -24,8 +20,6 @@ from cognitrack.data_models import (
 
 @dataclass
 class SessionRecord:
-    """Individual snapshot record captured at regular intervals during a session."""
-
     timestamp: float
     elapsed_sec: float
     time_str: str
@@ -43,15 +37,12 @@ class SessionRecord:
 
 @dataclass
 class SessionSummary:
-    """Consolidated summary metrics and qualitative assessment for a completed or paused session."""
-
     start_time_str: str
     end_time_str: str
     total_duration_sec: float
     duration_formatted: str
     total_records: int
 
-    # Time distribution percentages (post-calibration active study)
     focused_sec: float
     focused_pct: float
     overload_sec: float
@@ -63,7 +54,6 @@ class SessionSummary:
     no_face_sec: float
     no_face_pct: float
 
-    # Aggregate biometric scores
     avg_attention_score: float
     avg_blink_rate: float
     total_blinks_estimated: int
@@ -79,10 +69,6 @@ class SessionSummary:
 
 
 class SessionManager:
-    """Thread-safe manager for tracking session lifecycle, recording metrics,
-    and generating human-friendly CSV reports.
-    """
-
     def __init__(
         self,
         output_dir: str = "reportes_cognitrack",
@@ -98,14 +84,12 @@ class SessionManager:
         self.records: List[SessionRecord] = []
         self.latest_summary: Optional[SessionSummary] = None
 
-        # Cumulative counters
         self._total_frames: int = 0
         self._last_yawn_seen: int = 0
         self._total_blinks_est: int = 0
         self._last_blink_time: float = 0.0
 
     def start_session(self) -> None:
-        """Starts or restarts data collection for a new session."""
         with self._lock:
             self.is_active = True
             self.start_timestamp = time.time()
@@ -124,10 +108,7 @@ class SessionManager:
         window: WindowFeatures,
         state_result: CognitiveStateResult,
     ) -> None:
-        """Thread-safe telemetry recording hook invoked on each processed frame.
-        Excludes calibration frames so only actual study detection is logged.
-        """
-        # Baseline calibration frames must NOT be recorded as session telemetry
+        # Exclude baseline calibration frames from session telemetry
         if state_result.state == CognitiveState.CALIBRATING:
             return
 
@@ -145,8 +126,6 @@ class SessionManager:
             if window.yawn_count > self._last_yawn_seen:
                 self._last_yawn_seen = window.yawn_count
 
-            # Downsample recording to sample_interval_sec (e.g. 2 times per second)
-            # to produce clean, legible timeline logs without generating bloated files.
             if (now - self.last_sample_time) < self.sample_interval_sec:
                 return
 
@@ -154,7 +133,6 @@ class SessionManager:
             elapsed = max(0.0, now - self.start_timestamp)
             time_str = datetime.fromtimestamp(now).strftime("%H:%M:%S")
 
-            # 1. Attention percentage calculation
             off_screen = window.off_screen_gaze_ratio
             att_val = max(0.0, min(100.0, (1.0 - off_screen) * 100.0))
             if state_result.state == CognitiveState.BOREDOM_DISTRACTION:
@@ -175,7 +153,6 @@ class SessionManager:
             else:
                 att_rating = "Muy Bajo / Desconectado"
 
-            # 2. Blink evaluation
             bpm = window.blink_rate_bpm
             if bpm < 6.0:
                 blink_label = "Fijación visual / Mirada fija"
@@ -184,7 +161,6 @@ class SessionManager:
             else:
                 blink_label = "Parpadeo acelerado (Sobrecarga)"
 
-            # 3. Facial tension & gaze
             tension_str = (
                 "Tensión Detectada (Estrés/Sobrecarga)"
                 if norm.is_brow_furrowed
@@ -215,13 +191,11 @@ class SessionManager:
             self.records.append(record)
 
     def export_to_csv(self) -> Path:
-        """Exports current session state to a structured CSV file."""
         with self._lock:
             summary = self._compute_summary_locked()
             return self._export_to_csv_locked(summary)
 
     def stop_session(self, auto_export: bool = True) -> SessionSummary:
-        """Stops the current session, computes metrics, and optionally exports CSV."""
         with self._lock:
             self.is_active = False
             summary = self._compute_summary_locked()
@@ -234,7 +208,6 @@ class SessionManager:
             return summary
 
     def get_elapsed_seconds(self) -> float:
-        """Returns elapsed session time in seconds."""
         with self._lock:
             if not self.is_active:
                 if self.latest_summary is not None:
@@ -243,12 +216,10 @@ class SessionManager:
             return max(0.0, time.time() - self.start_timestamp)
 
     def get_record_count(self) -> int:
-        """Returns total snapshot records logged in active session."""
         with self._lock:
             return len(self.records)
 
     def _compute_summary_locked(self) -> SessionSummary:
-        """Internal helper calculating aggregate analytics (assumes self._lock held)."""
         now = time.time()
         start_time = self.start_timestamp
         total_sec = max(1.0, now - start_time)
@@ -290,7 +261,6 @@ class SessionManager:
                 recommendations=["Inicia el monitoreo y mantén el rostro visible frente a la cámara."],
             )
 
-        # Calculate time distributions for active detection states
         state_counts = {
             CognitiveState.FOCUSED.value: 0,
             CognitiveState.COGNITIVE_OVERLOAD.value: 0,
@@ -330,7 +300,6 @@ class SessionManager:
         tension_pct = round((tension_count / n) * 100.0, 1)
         off_pct = round((off_screen_count / n) * 100.0, 1)
 
-        # Dominant state
         valid_states = {
             "Concentrado / Enfocado": state_counts[CognitiveState.FOCUSED.value],
             "Sobrecarga Cognitiva": state_counts[CognitiveState.COGNITIVE_OVERLOAD.value],
@@ -338,7 +307,6 @@ class SessionManager:
         }
         dominant_state = max(valid_states, key=valid_states.get)
 
-        # Overall diagnosis and human-friendly recommendations
         overall_eval, recs = self._generate_recommendations(
             foc_pct=foc_pct,
             ovr_pct=ovr_pct,
@@ -389,7 +357,6 @@ class SessionManager:
         off_pct: float,
         total_sec: float,
     ) -> Tuple[str, List[str]]:
-        """Generates clear, pedagogical feedback based on session metrics."""
         recs: List[str] = []
 
         if foc_pct >= 65.0:
@@ -427,7 +394,6 @@ class SessionManager:
         return eval_text, recs
 
     def _export_to_csv_locked(self, summary: SessionSummary) -> Path:
-        """Exports human-readable structured CSV report."""
         self.output_dir.mkdir(parents=True, exist_ok=True)
         timestamp_slug = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"reporte_cognitrack_{timestamp_slug}.csv"
@@ -436,7 +402,6 @@ class SessionManager:
         with open(file_path, mode="w", newline="", encoding="utf-8-sig") as f:
             writer = csv.writer(f)
 
-            # 1. Header & Metadata
             writer.writerow(["================================================================="])
             writer.writerow(["                  REPORTE ANALÍTICO COGNITRACK                  "])
             writer.writerow(["     Sistema No Invasivo de Monitoreo de Sobrecarga y Fatiga    "])
@@ -451,7 +416,6 @@ class SessionManager:
             writer.writerow(["Puntuación de Atención Promedio", f"{summary.avg_attention_score:.1f} / 100"])
             writer.writerow([])
 
-            # 2. Distribution of Cognitive States
             writer.writerow(["--- DISTRIBUCIÓN DEL TIEMPO POR ESTADO COGNITIVO ---"])
             writer.writerow(["Estado", "Tiempo Estimado", "Porcentaje (%)", "Significado"])
             writer.writerow([
@@ -480,7 +444,6 @@ class SessionManager:
             ])
             writer.writerow([])
 
-            # 3. Biometric Indicators
             writer.writerow(["--- INDICADORES BIOMÉTRICOS AGREGADOS ---"])
             writer.writerow(["Indicador", "Valor Promedio", "Interpretación"])
             writer.writerow([
@@ -494,14 +457,12 @@ class SessionManager:
             writer.writerow(["Tiempo Mirando Fuera de Pantalla", f"{summary.off_screen_pct:.1f}%", "Mirada desviada / distracción"])
             writer.writerow([])
 
-            # 4. Evaluation & Pedagogical Recommendations
             writer.writerow(["--- EVALUACIÓN CUALITATIVA Y RECOMENDACIONES ---"])
             writer.writerow(["Diagnóstico", summary.overall_evaluation])
             for i, rec in enumerate(summary.recommendations, 1):
                 writer.writerow([f"Consejo {i}", rec])
             writer.writerow([])
 
-            # 5. Granular Time-Series Telemetry Table
             writer.writerow(["--- REGISTRO DETALLADO MINUTO A MINUTO (CRONOLOGÍA) ---"])
             writer.writerow([
                 "Marca de Tiempo",

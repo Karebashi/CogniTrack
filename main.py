@@ -1,14 +1,18 @@
-"""CogniTrack: Real-time non-invasive cognitive state and engagement tracker.
-Main execution entrypoint orchestrating capture, feature extraction, calibration,
-temporal aggregation, classification, and HUD visualization.
-"""
+"""CLI and OpenCV HUD entrypoint for CogniTrack."""
 
 import argparse
 import csv
+import os
+import subprocess
 import sys
 import time
 from pathlib import Path
 from typing import Optional
+
+if sys.prefix == sys.base_prefix:
+    _venv_py = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".venv", "Scripts", "python.exe")
+    if os.path.exists(_venv_py) and os.path.abspath(sys.executable) != os.path.abspath(_venv_py):
+        sys.exit(subprocess.call([_venv_py] + sys.argv))
 
 import cv2
 
@@ -26,9 +30,8 @@ from cognitrack.ui.visualizer import CogniTrackVisualizer
 
 
 def parse_args() -> argparse.Namespace:
-    """Parses command line arguments."""
     parser = argparse.ArgumentParser(
-        description="CogniTrack - Real-Time Cognitive State & Engagement Tracker (Computer Vision & AI)"
+        description="CogniTrack - Real-Time Cognitive State & Engagement Tracker"
     )
     parser.add_argument(
         "--source",
@@ -62,21 +65,19 @@ def parse_args() -> argparse.Namespace:
         "--csv-log",
         type=str,
         default=None,
-        help="Path to export experimental telemetry log (.csv) for thesis analysis.",
+        help="Path to export experimental telemetry log (.csv).",
     )
     parser.add_argument(
         "--headless",
         action="store_true",
-        help="Run in headless mode without graphical UI window (useful for batch benchmarking).",
+        help="Run in headless mode without graphical UI window.",
     )
     return parser.parse_args()
 
 
 def main() -> int:
-    """Main execution loop for CogniTrack."""
     args = parse_args()
 
-    # Determine video source
     source = int(args.source) if args.source.isdigit() else args.source
     if isinstance(source, int):
         cap = cv2.VideoCapture(source, cv2.CAP_DSHOW)
@@ -89,7 +90,6 @@ def main() -> int:
         print(f"[ERROR] Could not open video source: {args.source}", file=sys.stderr)
         return 1
 
-    # Optional: set camera resolution
     if isinstance(source, int):
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
@@ -108,7 +108,6 @@ def main() -> int:
     print("    - [p]         : Alternar Modo de Privacidad (Ocultar cámara)")
     print("=" * 70)
 
-    # Initialize Modules
     mesh_engine = FaceMeshEngine(refine_landmarks=True)
     extractor = FeatureExtractor()
     calibrator = BaselineCalibrator(target_duration_sec=args.calibration_time)
@@ -120,11 +119,9 @@ def main() -> int:
     )
     session_manager = SessionManager(output_dir="reportes_cognitrack")
 
-    # Start calibration & session data collection automatically
     calibrator.start()
     session_manager.start_session()
 
-    # Setup legacy raw CSV logger if specifically requested
     csv_file = None
     csv_writer = None
     if args.csv_log:
@@ -132,7 +129,6 @@ def main() -> int:
         csv_path.parent.mkdir(parents=True, exist_ok=True)
         csv_file = open(csv_path, mode="w", newline="", encoding="utf-8")
         csv_writer = csv.writer(csv_file)
-        # Write CSV Header
         csv_writer.writerow([
             "timestamp", "state", "confidence", "ear_avg", "mar", "au4_ratio",
             "au4_z", "pitch", "yaw", "roll", "blink_rate_bpm", "perclos",
@@ -157,33 +153,27 @@ def main() -> int:
             current_time = time.time()
             frame_count += 1
 
-            # Calculate instantaneous FPS
             dt = current_time - prev_time
             if dt >= 1.0:
                 fps = frame_count / dt
                 frame_count = 0
                 prev_time = current_time
 
-            # 1. Landmark Extraction
             landmarks_2d_px, _ = mesh_engine.process_frame(frame)
             h, w, _ = frame.shape
 
-            # 2. Geometric Feature Extraction
             raw_features = extractor.extract_features(
                 landmarks_2d_px=landmarks_2d_px,
                 image_shape=(h, w),
                 timestamp=current_time,
             )
 
-            # 3. Calibration Update & Normalization
             calibrator.update(raw_features)
             norm_features = calibrator.normalize(raw_features)
 
-            # 4. Temporal Aggregation
             aggregator.add_frame(raw_features, norm_features)
             window_features = aggregator.get_window_features()
 
-            # 5. Cognitive State Classification
             state_result = classifier.classify(
                 raw=raw_features,
                 norm=norm_features,
@@ -192,7 +182,6 @@ def main() -> int:
                 is_calibrating=calibrator.is_calibrating,
             )
 
-            # 6. Record session telemetry point
             session_manager.record_frame(
                 raw=raw_features,
                 norm=norm_features,
@@ -200,7 +189,6 @@ def main() -> int:
                 state_result=state_result,
             )
 
-            # 7. Optional legacy raw CSV Telemetry Logging
             if csv_writer:
                 csv_writer.writerow([
                     f"{current_time:.3f}",
@@ -220,7 +208,6 @@ def main() -> int:
                     f"{window_features.off_screen_gaze_ratio:.3f}",
                 ])
 
-            # 8. Visualization & HUD Rendering
             if not args.headless:
                 display_frame = visualizer.render(
                     frame_bgr=frame,
@@ -234,26 +221,23 @@ def main() -> int:
                 )
                 cv2.imshow(window_name, display_frame)
 
-                # Handle User Input Keys
                 key = cv2.waitKey(1) & 0xFF
-                if key in (27, ord("q")):  # ESC or Q
+                if key in (27, ord("q")):
                     break
-                elif key == ord("c"):       # Recalibrate
+                elif key == ord("c"):
                     print("[INFO] Reiniciando calibración de línea base...")
                     calibrator.start()
                     aggregator.reset()
-                elif key == ord("l"):       # Toggle Mesh
+                elif key == ord("l"):
                     visualizer.show_mesh = not visualizer.show_mesh
-                elif key == ord("p"):       # Toggle Privacy Mode
+                elif key == ord("p"):
                     visualizer.privacy_mode = not visualizer.privacy_mode
 
     except KeyboardInterrupt:
         print("\n[INFO] Detención solicitada por el usuario.")
     finally:
-        # Finalize and export session
         summary = session_manager.stop_session(auto_export=True)
 
-        # Cleanup Resources
         cap.release()
         mesh_engine.close()
         if not args.headless:
@@ -261,7 +245,6 @@ def main() -> int:
         if csv_file:
             csv_file.close()
 
-        # Display readable Executive Summary in console
         print("\n" + "=" * 70)
         print(" ESTADO FINAL DE TRACKEO COGNITIVO - COGNITRACK")
         print("=" * 70)

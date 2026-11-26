@@ -1,12 +1,9 @@
-"""Unit and integration tests for SessionManager and human-friendly CSV report generation."""
-
 import os
 import shutil
 import tempfile
 import unittest
-from pathlib import Path
 
-from cognitrack.core.session_manager import SessionManager, SessionRecord, SessionSummary
+from cognitrack.core.session_manager import SessionManager, SessionSummary
 from cognitrack.data_models import (
     CognitiveState,
     CognitiveStateResult,
@@ -18,13 +15,11 @@ from cognitrack.data_models import (
 
 
 class TestSessionManager(unittest.TestCase):
-    """Test suite for session tracking, metrics aggregation, and CSV export."""
-
     def setUp(self) -> None:
         self.temp_dir = tempfile.mkdtemp(prefix="cognitrack_test_reports_")
         self.session_manager = SessionManager(
             output_dir=self.temp_dir,
-            sample_interval_sec=0.01,  # Fast sampling for tests
+            sample_interval_sec=0.01,
         )
 
     def tearDown(self) -> None:
@@ -32,7 +27,6 @@ class TestSessionManager(unittest.TestCase):
             shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     def test_calibrating_frames_are_excluded_from_session(self) -> None:
-        """Verifies that frames in CALIBRATING state are strictly ignored from session logs."""
         self.session_manager.start_session()
 
         raw = RawFrameFeatures(timestamp=100.0, ear_avg=0.28, mar=0.15, au4_ratio=0.25)
@@ -40,28 +34,22 @@ class TestSessionManager(unittest.TestCase):
         win = WindowFeatures()
         res_calib = CognitiveStateResult(state=CognitiveState.CALIBRATING, confidence=1.0)
 
-        # Feed 20 calibrating frames
         for _ in range(20):
             self.session_manager.record_frame(raw, norm, win, res_calib)
 
-        # Records must be 0
         self.assertEqual(self.session_manager.get_record_count(), 0)
 
-        # Feed 1 post-calibration focused frame
         res_foc = CognitiveStateResult(state=CognitiveState.FOCUSED, confidence=0.95)
         self.session_manager.record_frame(raw, norm, win, res_foc)
 
-        # Only the focused frame is recorded
         self.assertEqual(self.session_manager.get_record_count(), 1)
 
     def test_session_lifecycle_and_recording(self) -> None:
-        """Verifies session lifecycle from start to frame recording to stopping."""
         self.session_manager.start_session()
         self.assertTrue(self.session_manager.is_active)
         self.assertEqual(self.session_manager.get_record_count(), 0)
 
         t = 1000.0
-        # Phase 1: Record 10 focused frames
         for _ in range(10):
             t += 0.05
             raw = RawFrameFeatures(
@@ -102,7 +90,6 @@ class TestSessionManager(unittest.TestCase):
         self.assertGreater(self.session_manager.get_record_count(), 0)
         self.assertGreaterEqual(self.session_manager.get_elapsed_seconds(), 0.0)
 
-        # Stop session and verify summary
         summary = self.session_manager.stop_session(auto_export=True)
         self.assertFalse(self.session_manager.is_active)
         self.assertIsInstance(summary, SessionSummary)
@@ -112,7 +99,6 @@ class TestSessionManager(unittest.TestCase):
         self.assertTrue(os.path.exists(summary.csv_export_path))
 
     def test_multi_state_session_summary_breakdown(self) -> None:
-        """Tests distribution calculation with a mix of Focused, Overload, and Boredom states."""
         self.session_manager.start_session()
         t = 2000.0
 
@@ -136,15 +122,12 @@ class TestSessionManager(unittest.TestCase):
             res = CognitiveStateResult(state=state, confidence=0.85, diagnosis="Test state")
             self.session_manager.record_frame(raw, norm, win, res)
 
-        # 6 Focused samples
         for _ in range(6):
             make_sample(CognitiveState.FOCUSED, furrowed=False, yawn=0, off_screen=0.0)
 
-        # 3 Overload samples
         for _ in range(3):
             make_sample(CognitiveState.COGNITIVE_OVERLOAD, furrowed=True, yawn=0, off_screen=0.0)
 
-        # 1 Boredom sample with yawn
         for _ in range(1):
             make_sample(CognitiveState.BOREDOM_DISTRACTION, furrowed=False, yawn=2, off_screen=0.5)
 
@@ -157,9 +140,6 @@ class TestSessionManager(unittest.TestCase):
         self.assertGreater(len(summary.recommendations), 0)
 
     def test_csv_file_structure_and_human_readability(self) -> None:
-        """Verifies that the generated CSV report is clean, correctly formatted in Spanish,
-        and contains the executive summary header and descriptive data rows.
-        """
         self.session_manager.start_session()
         t = 3000.0
 
@@ -176,11 +156,9 @@ class TestSessionManager(unittest.TestCase):
         csv_file = self.session_manager.export_to_csv()
         self.assertTrue(csv_file.exists())
 
-        # Read CSV content
         with open(csv_file, mode="r", encoding="utf-8-sig") as f:
             content = f.read()
 
-        # Check Executive Summary markers
         self.assertIn("REPORTE ANALÍTICO COGNITRACK", content)
         self.assertIn("RESUMEN EJECUTIVO DE LA SESIÓN", content)
         self.assertIn("DISTRIBUCIÓN DEL TIEMPO POR ESTADO COGNITIVO", content)

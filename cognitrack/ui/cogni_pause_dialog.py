@@ -1,8 +1,4 @@
-"""CogniPause: Smart Auto-Pause and Cognitive Decompression Dialog for CogniTrack.
-Automatically triggered when continuous cognitive overload (2 minutes of sustained tension
-and altered blinks) is detected. Offers guided 4-7-8 breathing, visual relaxation,
-and pedagogical processing advice.
-"""
+"""Auto-pause dialog for sustained cognitive overload (CogniPause)."""
 
 import time
 from typing import Callable, List, Optional
@@ -10,8 +6,6 @@ import customtkinter as ctk
 
 
 class CogniPauseDialog(ctk.CTkToplevel):
-    """Modal interactive decompression dialog for cognitive overload auto-pauses."""
-
     def __init__(
         self,
         parent: ctk.CTk,
@@ -31,11 +25,9 @@ class CogniPauseDialog(ctk.CTkToplevel):
         self.geometry("740x640")
         self.minsize(680, 580)
 
-        # Make modal and on top
         self.attributes("-topmost", True)
         self.focus_force()
 
-        # Breathing cycle state: (Phase name, Duration sec, target progress)
         self.breathing_phases = [
             ("Inhala profundamente por la nariz (4s)...", 4.0, "#38bdf8"),
             ("Retén el aire con calma (7s)...", 7.0, "#a855f7"),
@@ -45,7 +37,6 @@ class CogniPauseDialog(ctk.CTkToplevel):
         self.phase_start_time = time.time()
         self.is_breathing_active = True
 
-        # Break timer state
         self.break_time_remaining_sec = 0
         self.is_break_running = False
 
@@ -53,7 +44,6 @@ class CogniPauseDialog(ctk.CTkToplevel):
         self._breathing_tick()
 
     def _build_ui(self) -> None:
-        """Constructs modern decompression dashboard."""
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
@@ -61,7 +51,6 @@ class CogniPauseDialog(ctk.CTkToplevel):
         container.grid(row=0, column=0, sticky="nsew", padx=0, pady=0)
         container.grid_columnconfigure(0, weight=1)
 
-        # 1. Header Banner
         header = ctk.CTkFrame(container, fg_color="#7c2d12", corner_radius=10, border_width=1, border_color="#ea580c")
         header.grid(row=0, column=0, sticky="ew", padx=16, pady=(16, 10))
         header.grid_columnconfigure(1, weight=1)
@@ -92,7 +81,6 @@ class CogniPauseDialog(ctk.CTkToplevel):
         )
         sub_lbl.grid(row=1, column=1, sticky="w", padx=0, pady=(0, 10))
 
-        # 2. Interactive Breathing Guide Box (Técnica 4-7-8)
         breath_card = ctk.CTkFrame(container, fg_color="#27272a", corner_radius=10)
         breath_card.grid(row=1, column=0, sticky="ew", padx=16, pady=6)
         breath_card.grid_columnconfigure(0, weight=1)
@@ -116,7 +104,6 @@ class CogniPauseDialog(ctk.CTkToplevel):
         self.progress_breath.grid(row=2, column=0, sticky="ew", padx=16, pady=(4, 10))
         self.progress_breath.set(0.0)
 
-        # 3. Actionable Pedagogical Advice for Processing Better
         tips_card = ctk.CTkFrame(container, fg_color="#27272a", corner_radius=10)
         tips_card.grid(row=2, column=0, sticky="ew", padx=16, pady=6)
         tips_card.grid_columnconfigure(0, weight=1)
@@ -152,10 +139,8 @@ class CogniPauseDialog(ctk.CTkToplevel):
                 justify="left",
             ).grid(row=1, column=0, padx=10, pady=(0, 6), sticky="w")
 
-        # Spacer
         ctk.CTkLabel(tips_card, text="").grid(row=len(tips) + 1, column=0, pady=2)
 
-        # 4. Break Countdown (if 5-min break chosen)
         self.break_frame = ctk.CTkFrame(container, fg_color="#1e293b", corner_radius=8)
         self.break_frame.grid(row=3, column=0, sticky="ew", padx=16, pady=6)
         self.break_frame.grid_columnconfigure(0, weight=1)
@@ -167,7 +152,6 @@ class CogniPauseDialog(ctk.CTkToplevel):
         )
         self.lbl_break_timer.grid(row=0, column=0, padx=14, pady=8)
 
-        # 5. Buttons Toolbar
         btn_bar = ctk.CTkFrame(container, fg_color="transparent")
         btn_bar.grid(row=4, column=0, sticky="ew", padx=16, pady=(10, 16))
         btn_bar.grid_columnconfigure((0, 1), weight=1)
@@ -195,7 +179,6 @@ class CogniPauseDialog(ctk.CTkToplevel):
         self.btn_resume.grid(row=0, column=1, padx=6, pady=4, sticky="ew")
 
     def _breathing_tick(self) -> None:
-        """Cycles through the 4-7-8 breathing technique with smooth bar updates."""
         if not self.is_breathing_active:
             return
 
@@ -233,7 +216,6 @@ class CogniPauseDialog(ctk.CTkToplevel):
         self.after(100, self._breathing_tick)
 
     def _start_5min_break(self) -> None:
-        """Starts a 5-minute guided break timer."""
         self.break_time_remaining_sec = 300.0
         self.is_break_running = True
         self.btn_take_break.configure(state="disabled", text="⏳ Pausa en Progreso")
@@ -241,7 +223,6 @@ class CogniPauseDialog(ctk.CTkToplevel):
             self.on_take_break_callback(300)
 
     def _on_resume(self) -> None:
-        """Dismisses the modal and calls parent resume hook."""
         self.is_breathing_active = False
         if self.on_resume_callback is not None:
             self.on_resume_callback()

@@ -1,10 +1,7 @@
-"""Temporal feature aggregator for sliding-window time series analysis.
-Computes PERCLOS, blink rate (BPM), mean blink duration, yawn frequency (YPM),
-AU4 tension ratio, head pose dynamics, off-screen gaze ratio, and note-taking ratio.
-"""
+"""Sliding-window temporal aggregation for blink, yawn, PERCLOS, and pose metrics."""
 
 from collections import deque
-from typing import Deque, List, Optional, Tuple
+from typing import Deque, Optional, Tuple
 import numpy as np
 
 from cognitrack.config import DEFAULT_WINDOW_DURATION_SEC
@@ -16,46 +13,33 @@ from cognitrack.data_models import (
 
 
 class TemporalAggregator:
-    """Sliding temporal buffer aggregating instantaneous metrics into robust statistical signals."""
-
     def __init__(self, window_duration_sec: float = DEFAULT_WINDOW_DURATION_SEC) -> None:
         self.window_duration_sec = window_duration_sec
 
-        # Raw & Normalized frame history: (timestamp, raw, norm)
         self._history: Deque[Tuple[float, RawFrameFeatures, NormalizedFrameFeatures]] = deque()
-
-        # Event tracking buffers: (timestamp, duration_sec)
         self._recent_blinks: Deque[Tuple[float, float]] = deque()
         self._recent_yawns: Deque[Tuple[float, float]] = deque()
 
-        # State trackers for duration estimation
         self._eye_closed_start_time: Optional[float] = None
         self._mouth_open_start_time: Optional[float] = None
 
     def add_frame(
         self, raw: RawFrameFeatures, norm: NormalizedFrameFeatures
     ) -> None:
-        """Appends a new frame observation and updates event timers."""
         now = raw.timestamp
         self._history.append((now, raw, norm))
 
-        # ----------------------------------------------------------------------
-        # 1. Blink Event Tracking
-        # ----------------------------------------------------------------------
         if norm.is_eye_closed:
             if self._eye_closed_start_time is None:
                 self._eye_closed_start_time = now
         else:
             if self._eye_closed_start_time is not None:
                 duration_sec = now - self._eye_closed_start_time
-                # Valid blink duration filter (50ms to 900ms)
+                # Filter valid physiological blink durations (50ms - 900ms)
                 if 0.05 <= duration_sec <= 0.90:
-                    self._recent_blinks.append((now, duration_sec * 1000.0))  # in ms
+                    self._recent_blinks.append((now, duration_sec * 1000.0))
                 self._eye_closed_start_time = None
 
-        # ----------------------------------------------------------------------
-        # 2. Yawn Event Tracking
-        # ----------------------------------------------------------------------
         if norm.is_mouth_open:
             if self._mouth_open_start_time is None:
                 self._mouth_open_start_time = now
@@ -68,9 +52,6 @@ class TemporalAggregator:
         else:
             self._mouth_open_start_time = None
 
-        # ----------------------------------------------------------------------
-        # 3. Purge data older than current window
-        # ----------------------------------------------------------------------
         cutoff_time = now - self.window_duration_sec
         while self._history and self._history[0][0] < cutoff_time:
             self._history.popleft()
@@ -82,7 +63,6 @@ class TemporalAggregator:
             self._recent_yawns.popleft()
 
     def get_window_features(self) -> WindowFeatures:
-        """Computes statistical aggregations and event frequencies over the sliding window."""
         if not self._history:
             return WindowFeatures(window_duration_sec=self.window_duration_sec)
 
@@ -92,25 +72,20 @@ class TemporalAggregator:
         actual_duration = max(latest_time - earliest_time, 1.0)
         window_minutes = actual_duration / 60.0
 
-        # --- Blink metrics ---
         blink_count = len(self._recent_blinks)
         blink_rate_bpm = float(blink_count / max(window_minutes, 1e-4))
         blink_durations = [b[1] for b in self._recent_blinks]
         mean_blink_dur_ms = float(np.mean(blink_durations)) if blink_durations else 150.0
 
-        # --- PERCLOS (% frames with eyes closed) ---
         closed_frames = sum(1 for _, _, norm in self._history if norm.is_eye_closed)
         perclos = float(closed_frames / samples_count)
 
-        # --- Yawn metrics ---
         yawn_count = len(self._recent_yawns)
         yawn_freq_ypm = float(yawn_count / max(window_minutes, 1e-4))
 
-        # --- AU4 Brow Tension ratio ---
         furrowed_frames = sum(1 for _, _, norm in self._history if norm.is_brow_furrowed)
         au4_tension_ratio = float(furrowed_frames / samples_count)
 
-        # --- Head Pose Dynamics, Off-screen Gaze & Note Taking ---
         yaws = [raw.head_pose.yaw for _, raw, _ in self._history if raw.face_detected]
         pitches = [raw.head_pose.pitch for _, raw, _ in self._history if raw.face_detected]
         rolls = [raw.head_pose.roll for _, raw, _ in self._history if raw.face_detected]
@@ -143,7 +118,6 @@ class TemporalAggregator:
         )
 
     def reset(self) -> None:
-        """Clear all buffers and history."""
         self._history.clear()
         self._recent_blinks.clear()
         self._recent_yawns.clear()

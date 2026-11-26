@@ -1,9 +1,4 @@
-"""High-Performance CustomTkinter Graphical User Interface for CogniTrack.
-Uses a multithreaded Producer-Consumer architecture to run the Computer Vision pipeline
-at maximum native hardware FPS (30-60 FPS) without blocking the UI thread.
-Integrates non-blocking acoustic cues (SoundAlertManager), continuous overload auto-pause,
-prolonged disengagement/fatigue alerts, longitudinal assistant reporting, and teacher cohort analytics.
-"""
+"""CustomTkinter desktop GUI for CogniTrack (producer-consumer video pipeline)."""
 
 import os
 import sys
@@ -54,7 +49,6 @@ from cognitrack.ui.session_summary_dialog import SessionSummaryWindow
 
 @dataclass
 class VisionPayload:
-    """Thread-safe container holding processed frame image and telemetry."""
     pil_image: Optional[Image.Image]
     raw: RawFrameFeatures
     norm: NormalizedFrameFeatures
@@ -66,8 +60,6 @@ class VisionPayload:
 
 
 class VisionWorker(threading.Thread):
-    """Background worker thread continuously capturing and analyzing video frames."""
-
     def __init__(
         self,
         source_name: str,
@@ -84,7 +76,6 @@ class VisionWorker(threading.Thread):
         self.session_manager = session_manager
         self.running = True
 
-        # Pipeline Engines with adaptive smoothing
         self.mesh_engine = FaceMeshEngine(refine_landmarks=True, enable_smoothing=True)
         self.extractor = FeatureExtractor()
         self.calibrator = BaselineCalibrator(target_duration_sec=target_calib_sec)
@@ -95,23 +86,19 @@ class VisionWorker(threading.Thread):
         self.use_simulation: bool = False
         self._sim_step: int = 0
 
-        # Latest result storage
         self.latest_payload: Optional[VisionPayload] = None
         self._lock = threading.Lock()
 
-        # FPS Tracker
         self._fps_start = time.time()
         self._fps_count = 0
         self.fps = 0.0
 
-        # Target display dimensions for fast OpenCV resizing
         self.display_w = 640
         self.display_h = 480
 
         self._init_camera()
 
     def _init_camera(self) -> None:
-        """Initializes the camera device or sets up simulation mode."""
         if self.source_name == "Modo Simulación Demo":
             self.use_simulation = True
             self.calibrator.start()
@@ -132,7 +119,6 @@ class VisionWorker(threading.Thread):
             self.calibrator.start()
             return
 
-        # Configure fast MJPG camera stream for lowest latency and high FPS
         self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
         self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
         self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
@@ -141,7 +127,6 @@ class VisionWorker(threading.Thread):
         self.calibrator.start()
 
     def recalibrate(self) -> None:
-        """Restarts baseline calibration safely."""
         with self._lock:
             self.calibrator.start()
             self.aggregator.reset()
@@ -151,13 +136,11 @@ class VisionWorker(threading.Thread):
                 self.session_manager.is_active = False
 
     def set_display_size(self, w: int, h: int) -> None:
-        """Updates desired display resolution for SIMD hardware resizing."""
         if w > 100 and h > 100:
             self.display_w = w
             self.display_h = h
 
     def run(self) -> None:
-        """Continuous high-frequency processing loop."""
         failed_count = 0
 
         while self.running:
@@ -186,7 +169,6 @@ class VisionWorker(threading.Thread):
                     continue
 
                 h, w, _ = frame.shape
-                # High-fidelity FaceMesh extraction with temporal stabilization
                 lms, _ = self.mesh_engine.process_frame(frame)
 
                 raw = self.extractor.extract_features(
@@ -195,7 +177,6 @@ class VisionWorker(threading.Thread):
                     timestamp=now,
                 )
 
-            # 1. Pipeline Steps
             self.calibrator.update(raw)
             norm = self.calibrator.normalize(raw)
             if self.calibrator.is_calibrated:
@@ -211,7 +192,6 @@ class VisionWorker(threading.Thread):
                 is_calibrating=self.calibrator.is_calibrating,
             )
 
-            # Record telemetry point in active session only when post-calibration detection is active
             if self.session_manager is not None:
                 if self.calibrator.is_calibrated and not self.calibrator.is_calibrating:
                     if not self.session_manager.is_active:
@@ -223,10 +203,8 @@ class VisionWorker(threading.Thread):
                         state_result=state_res,
                     )
 
-            # 2. Fast OpenCV Video Rendering
             display_bgr = self._render_frame(frame, lms, norm)
 
-            # Resize with optimized OpenCV SIMD before converting to PIL
             if display_bgr.shape[1] != self.display_w or display_bgr.shape[0] != self.display_h:
                 display_bgr = cv2.resize(
                     display_bgr, (self.display_w, self.display_h), interpolation=cv2.INTER_LINEAR
@@ -235,7 +213,6 @@ class VisionWorker(threading.Thread):
             display_rgb = cv2.cvtColor(display_bgr, cv2.COLOR_BGR2RGB)
             pil_img = Image.fromarray(display_rgb)
 
-            # 3. Publish Latest Payload
             payload = VisionPayload(
                 pil_image=pil_img,
                 raw=raw,
@@ -250,7 +227,6 @@ class VisionWorker(threading.Thread):
             with self._lock:
                 self.latest_payload = payload
 
-            # Small yield to prevent CPU thread starvation
             time.sleep(0.001)
 
         self._cleanup()
@@ -261,7 +237,6 @@ class VisionWorker(threading.Thread):
         landmarks_px: Optional[np.ndarray],
         norm: Optional[NormalizedFrameFeatures] = None,
     ) -> np.ndarray:
-        """Renders rich cyber-biometric wireframe HUD (Eyebrows, Eyes, Mouth, AU4 Tension vector)."""
         h, w, _ = frame_bgr.shape
 
         if self.privacy_mode:
@@ -292,27 +267,22 @@ class VisionWorker(threading.Thread):
         if self.show_mesh and landmarks_px is not None and len(landmarks_px) >= 468:
             pts_int = landmarks_px.astype(np.int32)
 
-            # 1. Face Oval Wireframe Contour
             oval_pts = pts_int[FACE_OVAL_INDICES]
             cv2.polylines(disp, [oval_pts], isClosed=False, color=(60, 60, 70), thickness=1, lineType=cv2.LINE_AA)
 
-            # 2. Nose Bridge Symmetry Axis
             nose_pts = pts_int[NOSE_BRIDGE_INDICES]
             cv2.polylines(disp, [nose_pts], isClosed=False, color=(80, 100, 120), thickness=1, lineType=cv2.LINE_AA)
 
-            # 3. Eye Contours (Color shifts to Yellow/Gold on blink)
             eye_color = (0, 240, 255) if (norm and norm.is_eye_closed) else (0, 200, 140)
             l_eye = pts_int[LEFT_EYE_CONTOUR_INDICES]
             r_eye = pts_int[RIGHT_EYE_CONTOUR_INDICES]
             cv2.polylines(disp, [l_eye], isClosed=True, color=eye_color, thickness=1, lineType=cv2.LINE_AA)
             cv2.polylines(disp, [r_eye], isClosed=True, color=eye_color, thickness=1, lineType=cv2.LINE_AA)
 
-            # 4. Lips Contour (Color shifts to Crimson on yawn)
             lip_color = (0, 0, 255) if (norm and norm.is_mouth_open) else (180, 100, 220)
             lips = pts_int[LIPS_OUTER_INDICES]
             cv2.polylines(disp, [lips], isClosed=True, color=lip_color, thickness=1, lineType=cv2.LINE_AA)
 
-            # 5. Eyebrows & AU4 Mental Strain / Brow Furrowing
             is_furrowed = norm.is_brow_furrowed if norm else False
             brow_color = (0, 140, 255) if is_furrowed else (56, 189, 248)
             brow_thick = 2 if is_furrowed else 1
@@ -322,7 +292,6 @@ class VisionWorker(threading.Thread):
             cv2.polylines(disp, [l_brow], isClosed=False, color=brow_color, thickness=brow_thick, lineType=cv2.LINE_AA)
             cv2.polylines(disp, [r_brow], isClosed=False, color=brow_color, thickness=brow_thick, lineType=cv2.LINE_AA)
 
-            # 6. Inter-eyebrow AU4 Tension Vector
             p_left_medial = tuple(pts_int[107])
             p_right_medial = tuple(pts_int[336])
             tension_color = (0, 80, 255) if is_furrowed else (0, 230, 180)
@@ -330,7 +299,6 @@ class VisionWorker(threading.Thread):
             cv2.circle(disp, p_left_medial, 4, tension_color, -1, cv2.LINE_AA)
             cv2.circle(disp, p_right_medial, 4, tension_color, -1, cv2.LINE_AA)
 
-            # Live AU4 HUD Badge above eyebrows
             mid_x = (p_left_medial[0] + p_right_medial[0]) // 2
             mid_y = min(p_left_medial[1], p_right_medial[1]) - 12
             status_text = "AU4: FRUNCIDO (SOBRECARGA)" if is_furrowed else "AU4: RELAJADO"
@@ -345,7 +313,6 @@ class VisionWorker(threading.Thread):
                 cv2.LINE_AA,
             )
 
-            # Facial keypoint constellation dots
             for idx in [1, 33, 263, 61, 291, 152, 107, 336, 66, 296, 70, 300]:
                 cv2.circle(disp, tuple(pts_int[idx]), 2, (255, 255, 255), -1, cv2.LINE_AA)
 
@@ -354,7 +321,6 @@ class VisionWorker(threading.Thread):
     def _generate_simulation(
         self, timestamp: float
     ) -> Tuple[np.ndarray, Optional[np.ndarray], RawFrameFeatures]:
-        """Simulation demo generator with realistic animations."""
         self._sim_step += 1
         h, w = 480, 640
         frame = np.full((h, w, 3), 30, dtype=np.uint8)
@@ -374,19 +340,16 @@ class VisionWorker(threading.Thread):
 
         cycle = (self._sim_step // 200) % 3
         if cycle == 0:
-            # Focused
             ear = 0.28 if (self._sim_step % 35) > 3 else 0.05
             mar, au4 = 0.14, 0.30
             pose = HeadPose(pitch=0.0, yaw=0.0, roll=0.0)
             cv2.putText(frame, "Simulando: CONCENTRADO", (30, h - 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (46, 204, 113), 2)
         elif cycle == 1:
-            # Overload
             ear = 0.28 if (self._sim_step % 12) > 2 else 0.04
             mar, au4 = 0.16, 0.19
             pose = HeadPose(pitch=float(np.sin(self._sim_step * 0.1) * 4), yaw=0.0, roll=6.0)
             cv2.putText(frame, "Simulando: SOBRECARGA COGNITIVA", (30, h - 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 165, 255), 2)
         else:
-            # Boredom / Fatigue
             is_yawn = (self._sim_step % 200) < 50
             ear = 0.16 if not is_yawn else 0.22
             mar = 0.70 if is_yawn else 0.14
@@ -407,16 +370,13 @@ class VisionWorker(threading.Thread):
         return frame, None, raw
 
     def get_latest_payload(self) -> Optional[VisionPayload]:
-        """Safely fetches latest processed payload."""
         with self._lock:
             return self.latest_payload
 
     def stop(self) -> None:
-        """Signals the background thread to exit cleanly."""
         self.running = False
 
     def _cleanup(self) -> None:
-        """Releases video and neural engine resources."""
         if self.cap is not None:
             self.cap.release()
             self.cap = None
@@ -425,12 +385,9 @@ class VisionWorker(threading.Thread):
 
 
 class CogniTrackApp(ctk.CTk):
-    """Main Application Window for CogniTrack Desktop GUI."""
-
     def __init__(self) -> None:
         super().__init__()
 
-        # Appearance & Theme Configuration
         ctk.set_appearance_mode("dark")
         ctk.set_default_color_theme("blue")
 
@@ -438,14 +395,10 @@ class CogniTrackApp(ctk.CTk):
         self.geometry("1280x820")
         self.minsize(1100, 720)
 
-        # Sound Alert Manager
         self.sound_manager = SoundAlertManager(enabled=True)
-
-        # Session & Analytics Manager (begins recording once calibration is ready)
         self.session_manager = SessionManager(output_dir="reportes_cognitrack")
         self.latest_summary: Optional[SessionSummary] = None
 
-        # Continuous Overload Interceptor with Leaky Bucket (120s threshold)
         self.overload_interceptor = OverloadInterceptor(
             threshold_seconds=120.0,
             fill_rate=1.0,
@@ -453,7 +406,6 @@ class CogniTrackApp(ctk.CTk):
             on_overload_triggered=self._on_continuous_overload_triggered,
         )
 
-        # Prolonged Disengagement Interceptor with Leaky Bucket (90s threshold)
         self.disengagement_interceptor = DisengagementInterceptor(
             threshold_seconds=90.0,
             fill_rate=1.0,
@@ -464,34 +416,24 @@ class CogniTrackApp(ctk.CTk):
         self.pause_dialog_open: bool = False
         self.disengagement_dialog_open: bool = False
 
-        # Worker Thread
         self.worker: Optional[VisionWorker] = None
 
-        # State Variables
         self.is_running: bool = False
         self.show_mesh_var = ctk.BooleanVar(value=True)
         self.privacy_mode_var = ctk.BooleanVar(value=False)
         self.sound_enabled_var = ctk.BooleanVar(value=True)
 
-        # Build Clean Original 2-Column UI Layout
         self._create_widgets()
-
-        # Handle Window Close Event
         self.protocol("WM_DELETE_WINDOW", self._on_close)
 
-        # Start Video Worker (begins capturing data immediately)
         self._start_worker()
-
-        # Start UI Tick Loop (60 Hz GUI updates)
         self._ui_tick()
 
     def _create_widgets(self) -> None:
-        """Constructs the clean original 2-column GUI layout and widgets."""
         self.grid_columnconfigure(0, weight=1)
         self.grid_columnconfigure(1, weight=0, minsize=420)
         self.grid_rowconfigure(1, weight=1)
 
-        # 1. Header
         header_frame = ctk.CTkFrame(self, corner_radius=0, fg_color="#18181b", height=60)
         header_frame.grid(row=0, column=0, columnspan=2, sticky="nsew", padx=0, pady=0)
         header_frame.grid_columnconfigure(1, weight=1)
@@ -520,7 +462,6 @@ class CogniTrackApp(ctk.CTk):
         )
         self.fps_label.grid(row=0, column=2, padx=20, pady=12, sticky="e")
 
-        # 2. Left Frame (Video & Controls)
         self.left_frame = ctk.CTkFrame(self, corner_radius=12, fg_color="#1e1e24")
         self.left_frame.grid(row=1, column=0, sticky="nsew", padx=15, pady=15)
         self.left_frame.grid_rowconfigure(0, weight=1)
@@ -534,7 +475,6 @@ class CogniTrackApp(ctk.CTk):
         )
         self.video_label.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
 
-        # Controls Toolbar (Row 1 of controls: Start/Stop, Recalibrate, Source, Mesh, Privacy, Sound)
         controls_frame = ctk.CTkFrame(self.left_frame, corner_radius=8, fg_color="#27272a")
         controls_frame.grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
         controls_frame.grid_columnconfigure((0, 1, 2, 3, 4, 5), weight=1)
@@ -598,7 +538,6 @@ class CogniTrackApp(ctk.CTk):
         )
         chk_sound.grid(row=0, column=5, padx=4, pady=8)
 
-        # Secondary Session Toolbar (Row 2 of controls: Session status, Final Report, Teacher Analytics, CSV)
         session_toolbar = ctk.CTkFrame(self.left_frame, corner_radius=8, fg_color="#18181b")
         session_toolbar.grid(row=2, column=0, sticky="ew", padx=10, pady=(0, 10))
         session_toolbar.grid_columnconfigure(0, weight=1)
@@ -647,12 +586,10 @@ class CogniTrackApp(ctk.CTk):
         )
         btn_open_folder.grid(row=0, column=3, padx=(0, 8), pady=6)
 
-        # 3. Right Frame (Telemetry Dashboard)
         right_frame = ctk.CTkScrollableFrame(self, width=420, corner_radius=12, fg_color="#1e1e24")
         right_frame.grid(row=1, column=1, sticky="nsew", padx=(0, 15), pady=15)
         right_frame.grid_columnconfigure(0, weight=1)
 
-        # Main State Badge
         self.state_card = ctk.CTkFrame(right_frame, corner_radius=10, fg_color="#3b82f6")
         self.state_card.grid(row=0, column=0, sticky="ew", padx=10, pady=8)
         self.state_card.grid_columnconfigure(0, weight=1)
@@ -673,7 +610,6 @@ class CogniTrackApp(ctk.CTk):
         )
         self.lbl_state_value.grid(row=1, column=0, padx=10, pady=(2, 8))
 
-        # Calibration Progress
         self.calib_frame = ctk.CTkFrame(right_frame, corner_radius=8, fg_color="#27272a")
         self.calib_frame.grid(row=1, column=0, sticky="ew", padx=10, pady=6)
         self.calib_frame.grid_columnconfigure(0, weight=1)
@@ -690,7 +626,6 @@ class CogniTrackApp(ctk.CTk):
         self.progress_calib.grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 8))
         self.progress_calib.set(0.0)
 
-        # Probabilities
         probs_frame = ctk.CTkFrame(right_frame, corner_radius=8, fg_color="#27272a")
         probs_frame.grid(row=2, column=0, sticky="ew", padx=10, pady=6)
         probs_frame.grid_columnconfigure(1, weight=1)
@@ -723,7 +658,6 @@ class CogniTrackApp(ctk.CTk):
         self.lbl_prob_boredom = ctk.CTkLabel(probs_frame, text="0%", width=40, font=ctk.CTkFont(size=11))
         self.lbl_prob_boredom.grid(row=3, column=2, padx=6, pady=(2, 8))
 
-        # Instant Biometrics
         bio_frame = ctk.CTkFrame(right_frame, corner_radius=8, fg_color="#27272a")
         bio_frame.grid(row=3, column=0, sticky="ew", padx=10, pady=6)
         bio_frame.grid_columnconfigure((0, 1), weight=1)
@@ -747,7 +681,6 @@ class CogniTrackApp(ctk.CTk):
         self.lbl_pose = ctk.CTkLabel(bio_frame, text="Pose: P:0° Y:0° R:0°", font=ctk.CTkFont(size=12))
         self.lbl_pose.grid(row=2, column=1, sticky="w", padx=10, pady=2)
 
-        # Temporal Window
         temp_frame = ctk.CTkFrame(right_frame, corner_radius=8, fg_color="#27272a")
         temp_frame.grid(row=4, column=0, sticky="ew", padx=10, pady=6)
         temp_frame.grid_columnconfigure((0, 1), weight=1)
@@ -771,7 +704,6 @@ class CogniTrackApp(ctk.CTk):
         self.lbl_attention = ctk.CTkLabel(temp_frame, text="Atención: 100%", font=ctk.CTkFont(size=12))
         self.lbl_attention.grid(row=2, column=1, sticky="w", padx=10, pady=2)
 
-        # XAI Diagnosis
         diag_frame = ctk.CTkFrame(right_frame, corner_radius=8, fg_color="#27272a")
         diag_frame.grid(row=5, column=0, sticky="ew", padx=10, pady=(6, 10))
         diag_frame.grid_columnconfigure(0, weight=1)
@@ -803,7 +735,6 @@ class CogniTrackApp(ctk.CTk):
         self.lbl_triggers.grid(row=2, column=0, sticky="w", padx=10, pady=(2, 8))
 
     def _start_worker(self) -> None:
-        """Spawns background vision worker thread."""
         self.is_running = True
 
         self.worker = VisionWorker(
@@ -816,7 +747,6 @@ class CogniTrackApp(ctk.CTk):
         self.btn_start_stop.configure(text="⏹ Detener", fg_color="#ef4444")
 
     def _stop_worker(self, show_summary_dialog: bool = True) -> None:
-        """Terminates background vision worker, exports session CSV, and displays summary."""
         self.is_running = False
         if self.worker is not None:
             self.worker.stop()
@@ -825,7 +755,6 @@ class CogniTrackApp(ctk.CTk):
         self.btn_start_stop.configure(text="▶ Iniciar", fg_color="#22c55e")
         self.fps_label.configure(text="FPS: 0.0 | DETENIDO", text_color="#a1a1aa")
 
-        # Compute final session summary and export readable CSV
         summary = self.session_manager.stop_session(auto_export=True)
         self.latest_summary = summary
 
@@ -855,15 +784,12 @@ class CogniTrackApp(ctk.CTk):
             self._start_worker()
 
     def _on_continuous_overload_triggered(self, duration_sec: float, triggers: list) -> None:
-        """Auto-pause handler with acoustic alert triggered when continuous overload reaches threshold."""
         if self.pause_dialog_open:
             return
 
         self.pause_dialog_open = True
-        # Play non-blocking acoustic alert
         self.sound_manager.play_overload_alert()
 
-        # Temporarily stop worker for break
         if self.is_running and self.worker is not None:
             self.worker.stop()
             self.worker = None
@@ -887,12 +813,10 @@ class CogniTrackApp(ctk.CTk):
         )
 
     def _on_prolonged_disengagement_triggered(self, duration_sec: float, triggers: list) -> None:
-        """Proactive alert handler with acoustic chime when prolonged disinterest/fatigue is detected."""
         if self.disengagement_dialog_open or self.pause_dialog_open:
             return
 
         self.disengagement_dialog_open = True
-        # Play non-blocking gentle wake-up chime
         self.sound_manager.play_boredom_alert()
 
         def _on_resume():
@@ -911,7 +835,6 @@ class CogniTrackApp(ctk.CTk):
         )
 
     def _open_pedagogical_modal(self) -> None:
-        """Opens the Teacher Pedagogical Cohort Analytics Window."""
         PedagogicalAnalyticsWindow(
             parent=self,
             class_title="Clase Magistral: Fundamentos de Modelado Matemático",
@@ -919,7 +842,6 @@ class CogniTrackApp(ctk.CTk):
         )
 
     def _show_final_report_dialog(self) -> None:
-        """Shows the final state review dialog for the active or most recent session."""
         if self.is_running:
             summary = self.session_manager._compute_summary_locked()
             SessionSummaryWindow(
@@ -942,7 +864,6 @@ class CogniTrackApp(ctk.CTk):
             )
 
     def _open_reports_folder(self) -> None:
-        """Opens the reports directory in the operating system's file manager."""
         import subprocess
         folder = Path("reportes_cognitrack")
         folder.mkdir(parents=True, exist_ok=True)
@@ -975,8 +896,6 @@ class CogniTrackApp(ctk.CTk):
         self.sound_manager.set_enabled(self.sound_enabled_var.get())
 
     def _ui_tick(self) -> None:
-        """Fast 60 Hz non-blocking UI update tick."""
-        # 1. Update Session Info Bar
         is_calib = (self.worker is not None and self.worker.calibrator.is_calibrating)
         if is_calib:
             prog = self.worker.calibrator.progress if self.worker else 0.0
@@ -996,7 +915,6 @@ class CogniTrackApp(ctk.CTk):
             )
 
         if self.is_running and self.worker is not None:
-            # Constrain video size to left container bounds
             lw = self.left_frame.winfo_width()
             lh = self.left_frame.winfo_height()
             vw = max(320, min(lw - 25, 960)) if lw > 100 else 640
@@ -1005,7 +923,6 @@ class CogniTrackApp(ctk.CTk):
 
             payload = self.worker.get_latest_payload()
             if payload is not None:
-                # 1. Update Video Canvas
                 if payload.pil_image is not None:
                     tk_img = ctk.CTkImage(
                         light_image=payload.pil_image,
@@ -1014,17 +931,14 @@ class CogniTrackApp(ctk.CTk):
                     )
                     self.video_label.configure(image=tk_img, text="")
 
-                # 2. Update FPS Label
                 mode_tag = "SIMULACIÓN DEMO" if payload.is_simulation else "LOCAL EDGE"
                 self.fps_label.configure(
                     text=f"FPS: {payload.fps:.1f} | {mode_tag}",
                     text_color="#4ade80",
                 )
 
-                # 3. Update Telemetry Panels
                 self._update_telemetry(payload)
 
-                # 4. Update Overload Interceptor (Leaky Bucket)
                 triggered_ovr = self.overload_interceptor.update(
                     state_result=payload.state_result,
                     norm=payload.norm,
@@ -1037,7 +951,6 @@ class CogniTrackApp(ctk.CTk):
                         triggers=self.overload_interceptor.recent_triggers,
                     )
 
-                # 5. Update Disengagement Interceptor (Leaky Bucket)
                 triggered_dis = self.disengagement_interceptor.update(
                     state_result=payload.state_result,
                     norm=payload.norm,
@@ -1050,11 +963,10 @@ class CogniTrackApp(ctk.CTk):
                         triggers=self.disengagement_interceptor.recent_triggers,
                     )
 
-        # Schedule next tick at ~60 Hz (16ms)
+        # ~60 Hz UI refresh
         self.after(16, self._ui_tick)
 
     def _update_telemetry(self, p: VisionPayload) -> None:
-        """Updates dashboard metric meters."""
         state_colors = {
             CognitiveState.FOCUSED: "#22c55e",
             CognitiveState.COGNITIVE_OVERLOAD: "#f97316",
@@ -1065,7 +977,6 @@ class CogniTrackApp(ctk.CTk):
         self.state_card.configure(fg_color=state_colors.get(p.state_result.state, "#3b82f6"))
         self.lbl_state_value.configure(text=p.state_result.state.label_es.upper())
 
-        # Calibration
         self.progress_calib.set(p.calib_progress)
         if p.calib_progress >= 1.0:
             quality = self.worker.calibrator.baseline.quality_score if self.worker else 100.0
@@ -1076,7 +987,6 @@ class CogniTrackApp(ctk.CTk):
         else:
             self.lbl_calib.configure(text=f"Calibrando Perfil: {p.calib_progress*100:.0f}%", text_color="#fbbf24")
 
-        # Probabilities
         probs = p.state_result.state_probabilities
         p_foc = probs.get(CognitiveState.FOCUSED.value, 0.0)
         p_ovr = probs.get(CognitiveState.COGNITIVE_OVERLOAD.value, 0.0)
@@ -1089,7 +999,6 @@ class CogniTrackApp(ctk.CTk):
         self.bar_boredom.set(p_bor)
         self.lbl_prob_boredom.configure(text=f"{p_bor*100:.0f}%")
 
-        # Biometrics
         ear_flag = " [Cerrado]" if p.norm.is_eye_closed else " [Abierto]"
         self.lbl_ear.configure(text=f"EAR: {p.raw.ear_avg:.2f}{ear_flag}")
 
@@ -1108,7 +1017,6 @@ class CogniTrackApp(ctk.CTk):
             gaze_tag = " [Al frente]"
         self.lbl_pose.configure(text=f"Pose: P:{pose.pitch:+.0f}° Y:{pose.yaw:+.0f}°{gaze_tag}")
 
-        # Temporal
         self.lbl_bpm.configure(text=f"Parpadeos: {p.window.blink_rate_bpm:.1f} bpm")
         self.lbl_perclos.configure(text=f"PERCLOS: {p.window.perclos*100:.1f}%")
         self.lbl_yawns.configure(text=f"Bostezos: {p.window.yawn_count}")
@@ -1116,7 +1024,6 @@ class CogniTrackApp(ctk.CTk):
         att_color = "#4ade80" if attention_pct >= 70 else ("#f59e0b" if attention_pct >= 50 else "#ef4444")
         self.lbl_attention.configure(text=f"Atención: {attention_pct:.0f}%", text_color=att_color)
 
-        # Diagnosis
         self.lbl_diagnosis.configure(text=p.state_result.diagnosis)
         trigger_str = " | ".join(p.state_result.triggers[:2]) if p.state_result.triggers else "Nominal."
         self.lbl_triggers.configure(text=f"Detonantes: {trigger_str}")

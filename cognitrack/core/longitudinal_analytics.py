@@ -1,10 +1,7 @@
-"""Longitudinal Chronological Analytics Engine for Personal Study Assistant.
-Segments session time-series data to identify concentration peaks, fatigue onset (PERCLOS),
-focus loss dynamics, and provides tailored Pomodoro pacing recommendations.
-"""
+"""Longitudinal session segmentation and fatigue onset analysis."""
 
 from dataclasses import dataclass, field
-from typing import List, Optional, Tuple
+from typing import List, Optional
 import numpy as np
 
 from cognitrack.core.session_manager import SessionRecord, SessionSummary
@@ -13,7 +10,6 @@ from cognitrack.data_models import CognitiveState
 
 @dataclass
 class TimeSegmentMetric:
-    """Aggregated metrics for an interval slice of the study session."""
     segment_index: int
     start_min: float
     end_min: float
@@ -30,7 +26,6 @@ class TimeSegmentMetric:
 
 @dataclass
 class LongitudinalStudyReport:
-    """Longitudinal diagnosis structure delivered at the end of a study session."""
     narrative_summary: str
     peak_concentration_interval: str
     peak_attention_score: float
@@ -44,8 +39,6 @@ class LongitudinalStudyReport:
 
 
 class LongitudinalAnalyticsEngine:
-    """Extracts chronological insights from single-user study sessions."""
-
     def __init__(self, segment_size_minutes: float = 5.0) -> None:
         self.segment_size_minutes = segment_size_minutes
 
@@ -55,13 +48,11 @@ class LongitudinalAnalyticsEngine:
         total_duration_sec: float,
         session_summary: Optional[SessionSummary] = None,
     ) -> LongitudinalStudyReport:
-        """Analyzes chronological records to produce structured phase-by-phase diagnostics."""
         if not records or total_duration_sec < 10.0:
             return self._generate_fallback_report()
 
         total_minutes = max(1.0, total_duration_sec / 60.0)
 
-        # 1. Determine optimal segmentation resolution (e.g. 5 min blocks for >= 20 min, 1-2 min for short)
         if total_minutes <= 10.0:
             step_min = max(1.0, total_minutes / 5.0)
         elif total_minutes <= 30.0:
@@ -95,8 +86,6 @@ class LongitudinalAnalyticsEngine:
             foc_pct = round((foc_n / n) * 100.0, 1)
             ovr_pct = round((ovr_n / n) * 100.0, 1)
             bor_pct = round((bor_n / n) * 100.0, 1)
-
-            # Estimate PERCLOS from boredom and droop indicators
             perclos_est = round(min(100.0, (bor_pct * 0.45) + (ovr_pct * 0.1)), 1)
 
             segments.append(
@@ -119,15 +108,12 @@ class LongitudinalAnalyticsEngine:
         if not segments:
             return self._generate_fallback_report()
 
-        # 2. Identify Peak Concentration Window (contiguous high-focus interval)
         best_seg = max(segments, key=lambda s: (s.focused_pct * 1.5 + s.avg_attention))
-        
-        # Find continuous high-focus streak around or starting from best_seg
+
         high_focus_thresh = max(65.0, best_seg.avg_attention * 0.85)
         streak_start = best_seg.start_min
         streak_end = best_seg.end_min
-        
-        # Check if the streak started from minute 0
+
         if segments[0].avg_attention >= high_focus_thresh:
             streak_start = 0.0
             for s in segments:
@@ -136,7 +122,6 @@ class LongitudinalAnalyticsEngine:
                 else:
                     break
         else:
-            # Expand backwards and forwards around best segment
             best_idx = segments.index(best_seg)
             for s in reversed(segments[:best_idx]):
                 if s.avg_attention >= high_focus_thresh:
@@ -157,7 +142,6 @@ class LongitudinalAnalyticsEngine:
         else:
             peak_str = f"entre el minuto {streak_start:.0f} y {streak_end:.0f}"
 
-        # 3. Detect Fatigue Onset (PERCLOS rise or sharp attention drop)
         fatigue_onset_min: Optional[float] = None
         fatigue_str = ""
         focus_loss_pct = 0.0
@@ -166,14 +150,12 @@ class LongitudinalAnalyticsEngine:
             if s.boredom_pct >= 25.0 or s.avg_perclos_pct >= 14.0 or s.avg_attention <= 60.0:
                 fatigue_onset_min = s.start_min
                 fatigue_str = f"A partir del minuto {fatigue_onset_min:.0f} tus ojos mostraron fatiga (PERCLOS alto)"
-                # Compute focus lost in the rest of session
                 subsequent = [seg for seg in segments if seg.start_min >= fatigue_onset_min]
                 if subsequent:
                     mean_sub_att = float(np.mean([seg.avg_attention for seg in subsequent]))
                     focus_loss_pct = round(max(10.0, min(80.0, 100.0 - mean_sub_att)), 0)
                 break
 
-        # Fallback if no specific fatigue spike or session was short
         if fatigue_onset_min is None:
             if total_minutes >= 35.0:
                 fatigue_onset_min = round(total_minutes * 0.65, 0)
@@ -183,7 +165,6 @@ class LongitudinalAnalyticsEngine:
                 fatigue_str = "Mantuviste estabilidad a lo largo de toda la sesión sin caídas pronunciadas de foco"
                 focus_loss_pct = 10.0
 
-        # 4. Recommend optimal study blocks
         if fatigue_onset_min is not None and fatigue_onset_min >= 35.0:
             rec_block = 30
         elif fatigue_onset_min is not None and fatigue_onset_min > 10.0:
@@ -194,9 +175,6 @@ class LongitudinalAnalyticsEngine:
 
         rec_text = "Estudia en bloques de 30 min y toma pausas activas."
 
-        # 5. Build Comprehensive Narrative
-        # Format requested:
-        # «Tuviste tu mayor pico de concentración en los primeros 25 minutos. A partir del minuto 40 tus ojos mostraron fatiga (PERCLOS alto) y perdiste el foco el 35% del tiempo. Recomendación: Estudia en bloques de 30 min y toma pausas activas.»
         narrative_parts = [
             f"Tuviste tu mayor pico de concentración {peak_str} (atención del {best_seg.avg_attention:.0f}%).",
         ]
@@ -226,7 +204,6 @@ class LongitudinalAnalyticsEngine:
         )
 
     def _generate_fallback_report(self) -> LongitudinalStudyReport:
-        """Returns baseline narrative when records are insufficient."""
         return LongitudinalStudyReport(
             narrative_summary=(
                 "Sesión inicial completada. Para un análisis longitudinal exhaustivo de fatiga y "

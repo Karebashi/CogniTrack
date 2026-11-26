@@ -1,11 +1,5 @@
-"""Ultra-Robust Individual Baseline Calibrator for CogniTrack.
-Implements outlier-resistant statistical estimators (Median & MAD), blink rejection,
-variance regularization floors, quality scoring, and online slow-drift adaptation.
-Ensures rock-solid biometric normalization across varying face anatomies, eyeglasses,
-and shifting ambient lighting conditions.
-"""
+"""Individual baseline calibration using median/MAD estimators and slow drift adaptation."""
 
-from collections import deque
 from typing import List, Optional, Tuple
 import numpy as np
 
@@ -26,9 +20,7 @@ from cognitrack.data_models import (
 
 
 class BaselineCalibrator:
-    """Manages collection of calibration samples and transforms raw telemetry into z-scores."""
-
-    # Physiological Variance Floors to prevent hypersensitive z-scores or zero-division
+    # Variance floors avoid zero-division and hypersensitive z-scores on static frames
     EAR_MIN_STD: float = 0.015
     MAR_MIN_STD: float = 0.020
     AU4_MIN_STD: float = 0.015
@@ -46,7 +38,6 @@ class BaselineCalibrator:
         self._last_time: Optional[float] = None
 
     def start(self) -> None:
-        """Initiates a new calibration sequence."""
         self._samples.clear()
         self._total_raw_frames = 0
         self._start_time = None
@@ -57,7 +48,6 @@ class BaselineCalibrator:
 
     @property
     def progress(self) -> float:
-        """Returns calibration completion percentage (0.0 to 1.0)."""
         if not self.is_calibrating or self._start_time is None:
             return 1.0 if self.is_calibrated else 0.0
         elapsed = self.elapsed_sec
@@ -65,13 +55,11 @@ class BaselineCalibrator:
 
     @property
     def elapsed_sec(self) -> float:
-        """Current elapsed seconds in calibration phase."""
         if self._start_time is None or self._last_time is None:
             return 0.0
         return max(0.0, self._last_time - self._start_time)
 
     def update(self, raw_features: RawFrameFeatures) -> bool:
-        """Ingests a raw frame sample during calibration, applying outlier and blink rejection."""
         if not self.is_calibrating or not raw_features.face_detected:
             return self.is_calibrated
 
@@ -81,8 +69,7 @@ class BaselineCalibrator:
         self._last_time = now
         self._total_raw_frames += 1
 
-        # Outlier & Transient Movement Filter during Calibration:
-        # Ignore blinks, yawning, and extreme head turning so only true resting posture is recorded
+        # Reject blinks, yawns, and large head turns from resting baseline
         is_clean_frame = (
             raw_features.ear_avg >= 0.16
             and raw_features.mar <= 0.40
@@ -94,7 +81,6 @@ class BaselineCalibrator:
         if is_clean_frame:
             self._samples.append(raw_features)
 
-        # Complete calibration once time threshold is reached and sufficient clean frames are available
         if self.elapsed_sec >= self.target_duration_sec and len(self._samples) >= 15:
             self._compute_baseline()
             return True
@@ -103,17 +89,15 @@ class BaselineCalibrator:
 
     @staticmethod
     def _robust_location_scale(data: np.ndarray, min_scale: float) -> Tuple[float, float]:
-        """Computes Median and Median Absolute Deviation (MAD) scaled for normal distribution consistency."""
         if len(data) == 0:
             return 0.0, min_scale
         med = float(np.median(data))
         mad = float(np.median(np.abs(data - med)))
-        # 1.4826 is the normal scale consistency constant for MAD
+        # 1.4826 scales MAD to match normal standard deviation
         scale = max(float(1.4826 * mad), min_scale)
         return med, scale
 
     def _compute_baseline(self) -> None:
-        """Computes robust statistical metrics (Median & MAD) with variance regularization."""
         if not self._samples:
             return
 
@@ -131,7 +115,6 @@ class BaselineCalibrator:
         yaw_med, yaw_scale = self._robust_location_scale(yaws, self.POSE_MIN_STD)
         roll_med, roll_scale = self._robust_location_scale(rolls, self.POSE_MIN_STD)
 
-        # Compute Calibration Quality Index (0-100%) based on sample cleanliness and stability
         clean_ratio = len(self._samples) / max(self._total_raw_frames, 1)
         pose_stability = max(0.0, 1.0 - (float(np.std(yaws)) + float(np.std(pitches))) / 20.0)
         quality = float(np.clip((0.60 * clean_ratio + 0.40 * pose_stability) * 100.0, 75.0, 100.0))
@@ -159,12 +142,10 @@ class BaselineCalibrator:
         self.is_calibrated = True
 
     def adapt_drift(self, raw_features: RawFrameFeatures, drift_alpha: float = 0.0005) -> None:
-        """Applies ultra-slow online adaptation to track gradual changes in room lighting or posture."""
         if not self.is_calibrated or not raw_features.face_detected:
             return
 
         base = self.baseline
-        # Only adapt when user is in neutral resting state (not blinking, not furrowing, not yawning)
         if (
             raw_features.ear_avg >= base.ear_mean * 0.85
             and raw_features.mar <= base.mar_mean * 1.5
@@ -178,7 +159,6 @@ class BaselineCalibrator:
             base.roll_mean = float((1.0 - drift_alpha) * base.roll_mean + drift_alpha * raw_features.head_pose.roll)
 
     def normalize(self, raw_features: RawFrameFeatures) -> NormalizedFrameFeatures:
-        """Converts raw features into personalized normalized scores relative to calibrated baseline."""
         if not raw_features.face_detected:
             return NormalizedFrameFeatures(timestamp=raw_features.timestamp)
 
@@ -211,7 +191,6 @@ class BaselineCalibrator:
         yaw_delta = float(raw_features.head_pose.yaw - yaw_mean)
         roll_delta = float(raw_features.head_pose.roll - roll_mean)
 
-        # Dynamic binary thresholds tailored to individual morphology & eyeglasses
         ear_thresh = min(ear_mean * 0.60, 0.13) if base.is_valid else EAR_BLINK_THRESHOLD
         is_eye_closed = bool(raw_features.ear_avg < ear_thresh)
 
@@ -220,9 +199,7 @@ class BaselineCalibrator:
 
         is_brow_furrowed = bool(au4_z < AU4_FURROW_Z_THRESHOLD)
 
-        # Distinguish Writing in Notebook / Desk Reading vs True Distraction:
-        # Note-taking: Downward pitch (-6 deg or lower), head oriented towards desk (|yaw| <= 22 deg),
-        # eyes open (not sleeping) and not yawning.
+        # Desk note-taking has downward pitch with centered yaw and open eyes
         is_note_taking = bool(
             pitch_delta <= -6.0
             and abs(yaw_delta) <= 22.0
@@ -230,8 +207,6 @@ class BaselineCalibrator:
             and not is_mouth_open
         )
 
-        # True distraction: Looking away sideways to room/window (|yaw| > threshold),
-        # looking up at ceiling, or looking down while asleep/yawning.
         if is_note_taking:
             is_looking_away = False
         else:

@@ -1,5 +1,3 @@
-"""Unit tests for LongitudinalAnalyticsEngine and Study Assistant analytical reports."""
-
 import unittest
 from cognitrack.core.longitudinal_analytics import LongitudinalAnalyticsEngine
 from cognitrack.core.session_manager import SessionRecord
@@ -7,30 +5,23 @@ from cognitrack.data_models import CognitiveState
 
 
 class TestLongitudinalAnalytics(unittest.TestCase):
-    """Test suite for longitudinal analysis and phase-by-phase narrative generation."""
-
     def test_chronological_peak_and_fatigue_detection(self) -> None:
-        """Verifies identification of concentration peak in first 25 minutes and fatigue onset at minute 40."""
         engine = LongitudinalAnalyticsEngine()
         records = []
 
-        # 60 minutes session (sampled every 10 seconds = 360 records)
         for sec in range(0, 3600, 10):
             mins = sec / 60.0
             if mins <= 25.0:
-                # High focus period
                 state = CognitiveState.FOCUSED.value
                 att = 88.0
                 bpm = 18.0
                 yawn = 0
             elif 25.0 < mins <= 40.0:
-                # Moderate focus with occasional overload
                 state = CognitiveState.COGNITIVE_OVERLOAD.value if (sec % 30 == 0) else CognitiveState.FOCUSED.value
                 att = 74.0
                 bpm = 22.0
                 yawn = 0
             else:
-                # Fatigue / disengagement from min 40 onwards
                 state = CognitiveState.BOREDOM_DISTRACTION.value
                 att = 45.0
                 bpm = 12.0
@@ -56,7 +47,6 @@ class TestLongitudinalAnalytics(unittest.TestCase):
 
         report = engine.analyze_session(records=records, total_duration_sec=3600.0)
 
-        # Assertions
         self.assertIn("pico de concentración", report.narrative_summary.lower())
         self.assertIn("25", report.narrative_summary)
         self.assertIn("fatiga", report.narrative_summary.lower())

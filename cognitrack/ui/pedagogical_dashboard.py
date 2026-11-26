@@ -1,15 +1,8 @@
-"""Teacher Pedagogical Analytics Dashboard and Modal Dialog for CogniTrack.
-Provides interactive temporal visualization of virtual class cohorts (15 pilot students),
-highlights critical confusion/disengagement inflection points (e.g. Min 12:30 and Min 28:00),
-and offers instructional design recommendations with CSV export.
-"""
+"""Teacher cohort analytics dashboard."""
 
 import os
 import subprocess
 import sys
-from pathlib import Path
-from typing import Optional
-
 import customtkinter as ctk
 
 from cognitrack.core.pedagogical_analytics import (
@@ -19,8 +12,6 @@ from cognitrack.core.pedagogical_analytics import (
 
 
 class PedagogicalDashboardFrame(ctk.CTkFrame):
-    """Interactive CustomTkinter frame providing comprehensive cohort analytics for educators."""
-
     def __init__(
         self,
         parent: ctk.CTk,
@@ -43,7 +34,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
         self._build_ui()
 
     def _build_ui(self) -> None:
-        """Builds scrollable dashboard layout."""
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
@@ -51,7 +41,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
         scroll.grid(row=0, column=0, sticky="nsew", padx=0, pady=0)
         scroll.grid_columnconfigure(0, weight=1)
 
-        # 1. Header Toolbar
         top_bar = ctk.CTkFrame(scroll, fg_color="#27272a", corner_radius=10)
         top_bar.grid(row=0, column=0, sticky="ew", padx=16, pady=(16, 10))
         top_bar.grid_columnconfigure(1, weight=1)
@@ -100,7 +89,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
         )
         btn_export.grid(row=0, column=1, padx=4)
 
-        # 2. Key Pedagogical Indicators (KPIs)
         kpi_frame = ctk.CTkFrame(scroll, fg_color="transparent")
         kpi_frame.grid(row=1, column=0, sticky="ew", padx=16, pady=4)
         kpi_frame.grid_columnconfigure((0, 1, 2, 3), weight=1)
@@ -142,7 +130,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
             bg="#7f1d1d",
         )
 
-        # 3. Critical Pedagogical Milestones (Cards highlighting 12:30 and 28:00)
         ms_frame = ctk.CTkFrame(scroll, fg_color="#27272a", corner_radius=10)
         ms_frame.grid(row=2, column=0, sticky="ew", padx=16, pady=10)
         ms_frame.grid_columnconfigure(0, weight=1)
@@ -164,7 +151,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
             m_box.grid(row=idx, column=0, sticky="ew", padx=14, pady=6)
             m_box.grid_columnconfigure(0, weight=1)
 
-            # Badge & Title
             row1 = ctk.CTkFrame(m_box, fg_color="transparent")
             row1.grid(row=0, column=0, sticky="ew", padx=12, pady=(8, 2))
             ctk.CTkLabel(
@@ -181,7 +167,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
                 text_color="#ffffff",
             ).pack(side="left", padx=8)
 
-            # Narrative
             ctk.CTkLabel(
                 m_box,
                 text=f"«{m.narrative}»",
@@ -191,7 +176,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
                 justify="left",
             ).grid(row=1, column=0, sticky="w", padx=12, pady=4)
 
-            # Recommendation Box
             rec_frame = ctk.CTkFrame(m_box, fg_color="#18181b", corner_radius=6)
             rec_frame.grid(row=2, column=0, sticky="ew", padx=12, pady=(4, 10))
             rec_frame.grid_columnconfigure(0, weight=1)
@@ -205,10 +189,8 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
                 justify="left",
             ).grid(row=0, column=0, sticky="w", padx=10, pady=6)
 
-        # Spacer in milestones frame
         ctk.CTkLabel(ms_frame, text="").grid(row=len(self.report.critical_milestones) + 1, column=0, pady=2)
 
-        # 4. Temporal Timeline Chart (Visual multi-bar progression across class duration)
         chart_frame = ctk.CTkFrame(scroll, fg_color="#27272a", corner_radius=10)
         chart_frame.grid(row=3, column=0, sticky="ew", padx=16, pady=10)
         chart_frame.grid_columnconfigure(0, weight=1)
@@ -220,30 +202,25 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
             text_color="#38bdf8",
         ).grid(row=0, column=0, sticky="w", padx=14, pady=(12, 4))
 
-        # Legend
         leg_frame = ctk.CTkFrame(chart_frame, fg_color="transparent")
         leg_frame.grid(row=1, column=0, sticky="w", padx=14, pady=(0, 8))
         ctk.CTkLabel(leg_frame, text="🟢 % Concentrados", font=ctk.CTkFont(size=11), text_color="#4ade80").pack(side="left", padx=(0, 14))
         ctk.CTkLabel(leg_frame, text="🟠 % Sobrecarga (Confusión)", font=ctk.CTkFont(size=11), text_color="#fb923c").pack(side="left", padx=14)
         ctk.CTkLabel(leg_frame, text="🔴 % Desinterés / Fatiga", font=ctk.CTkFont(size=11), text_color="#f87171").pack(side="left", padx=14)
 
-        # Timeline Bars container
         bars_container = ctk.CTkFrame(chart_frame, fg_color="#18181b", corner_radius=8)
         bars_container.grid(row=2, column=0, sticky="ew", padx=14, pady=(0, 12))
         bars_container.grid_columnconfigure(1, weight=1)
 
-        # Show slices at 2-minute increments
         display_slices = [s for idx, s in enumerate(self.report.temporal_slices) if idx % 4 == 0 or "12:30" in s.time_str or "28:00" in s.time_str]
 
         for row_idx, s in enumerate(display_slices[:16]):
-            # Highlight special minutes
             row_bg = "#2a1b15" if "12:30" in s.time_str else ("#2b1414" if "28:00" in s.time_str else "transparent")
 
             slice_row = ctk.CTkFrame(bars_container, fg_color=row_bg, corner_radius=4)
             slice_row.grid(row=row_idx, column=0, columnspan=3, sticky="ew", padx=6, pady=2)
             slice_row.grid_columnconfigure(1, weight=1)
 
-            # Time tag
             tag_color = "#f97316" if "12:30" in s.time_str else ("#ef4444" if "28:00" in s.time_str else "#e2e8f0")
             ctk.CTkLabel(
                 slice_row,
@@ -253,7 +230,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
                 text_color=tag_color,
             ).grid(row=0, column=0, padx=6, pady=2)
 
-            # Stacked Visual Progress representation
             prog_box = ctk.CTkFrame(slice_row, fg_color="#27272a", height=16, corner_radius=3)
             prog_box.grid(row=0, column=1, sticky="ew", padx=6, pady=2)
             prog_box.grid_columnconfigure(0, weight=int(max(1, s.focused_pct)))
@@ -264,7 +240,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
             ctk.CTkFrame(prog_box, fg_color="#f97316", height=14, corner_radius=2).grid(row=0, column=1, sticky="nsew", padx=1)
             ctk.CTkFrame(prog_box, fg_color="#ef4444", height=14, corner_radius=2).grid(row=0, column=2, sticky="nsew", padx=1)
 
-            # Distribution numbers & Note
             details_str = f"🟢{s.focused_pct:.0f}%  🟠{s.overload_pct:.0f}%  🔴{s.boredom_pct:.0f}%  |  {s.context_note}"
             ctk.CTkLabel(
                 slice_row,
@@ -273,7 +248,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
                 text_color="#cbd5e1",
             ).grid(row=0, column=2, padx=8, pady=2, sticky="e")
 
-        # 5. Executive Synthesis & Final Export Bar
         syn_frame = ctk.CTkFrame(scroll, fg_color="#1e293b", corner_radius=10, border_width=1, border_color="#38bdf8")
         syn_frame.grid(row=4, column=0, sticky="ew", padx=16, pady=(4, 16))
         syn_frame.grid_columnconfigure(0, weight=1)
@@ -304,7 +278,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
         color: str,
         bg: str,
     ) -> None:
-        """Helper to create a KPI block."""
         card = ctk.CTkFrame(parent, fg_color=bg, corner_radius=10)
         card.grid(row=0, column=col, sticky="nsew", padx=4, pady=4)
         card.grid_columnconfigure(0, weight=1)
@@ -320,19 +293,16 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
         )
 
     def _reprocess_cohort(self) -> None:
-        """Recomputes the cohort data simulation."""
         self.report = self.engine.generate_pilot_group_session(
             class_title=self.class_title,
             num_students=self.num_students,
             duration_minutes=40.0,
         )
-        # Rebuild UI
         for widget in self.winfo_children():
             widget.destroy()
         self._build_ui()
 
     def _export_csv(self) -> None:
-        """Exports report to CSV and opens folder."""
         csv_file = self.engine.export_report_to_csv(self.report)
         try:
             if sys.platform == "win32":
@@ -346,8 +316,6 @@ class PedagogicalDashboardFrame(ctk.CTkFrame):
 
 
 class PedagogicalAnalyticsWindow(ctk.CTkToplevel):
-    """Modal dialog displaying the full Teacher Cohort Analytics Dashboard."""
-
     def __init__(
         self,
         parent: ctk.CTk,

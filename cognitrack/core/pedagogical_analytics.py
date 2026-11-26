@@ -1,19 +1,14 @@
-"""Pedagogical Analytics Engine for Educators and Virtual Learning Designers.
-Processes synchronized multi-student sessions (e.g. a pilot group of 15 students)
-to generate temporal class heatmaps, detect pedagogical confusion/disengagement inflection points,
-and deliver actionable instructional design recommendations.
-"""
+"""Cohort analytics for virtual class evaluation and instructional recommendations."""
 
 import csv
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 import numpy as np
 
 
 @dataclass
 class ClassTemporalSlice:
-    """Consolidated cognitive state distribution across all students at a given timestamp."""
     time_sec: float
     time_str: str
     focused_pct: float
@@ -25,20 +20,18 @@ class ClassTemporalSlice:
 
 @dataclass
 class CriticalMilestone:
-    """Pedagogical inflection point identified during the class timeline."""
     time_str: str
     time_sec: float
     event_name: str
-    issue_type: str  # "Sobrecarga Cognitiva (Confusión)" | "Desinterés / Distracción"
+    issue_type: str
     impact_pct: float
     narrative: str
     didactic_recommendation: str
-    severity: str  # "ALTA" | "MEDIA" | "LEVE"
+    severity: str
 
 
 @dataclass
 class ClassPedagogicalReport:
-    """Comprehensive pedagogical analytics report for teachers."""
     class_title: str
     pilot_group_size: int
     duration_min: float
@@ -53,8 +46,6 @@ class ClassPedagogicalReport:
 
 
 class PedagogicalAnalyticsEngine:
-    """Analyzes cohort telemetry to enhance instructional materials and virtual lectures."""
-
     def __init__(self) -> None:
         pass
 
@@ -64,37 +55,27 @@ class PedagogicalAnalyticsEngine:
         num_students: int = 15,
         duration_minutes: float = 40.0,
     ) -> ClassPedagogicalReport:
-        """Generates a high-fidelity synthetic cohort dataset of 15 students interacting
-        with a structured virtual class containing explicit pedagogical checkpoints:
-        - Min 12:30: Complex Mathematical Formula Explanation -> 80% Cognitive Overload / Confusion.
-        - Min 28:00: Extended Monologue / Heavy Theory -> 70% Boredom / Disengagement.
-        """
+        """Generates a synthetic cohort timeline with overload (12:30) and fatigue (28:00) checkpoints."""
         slices: List[ClassTemporalSlice] = []
         total_sec = int(duration_minutes * 60)
-        step_sec = 30  # 30-second temporal resolution
+        step_sec = 30
 
         for sec in range(0, total_sec + step_sec, step_sec):
             mins = sec / 60.0
             time_fmt = f"{int(mins):02d}:{int(sec % 60):02d}"
 
-            # 1. Baseline dynamics
             if mins <= 5.0:
-                # Introduction phase: High focus
                 base_foc = 82.0 + np.random.uniform(-3, 3)
                 base_ovr = 10.0 + np.random.uniform(-2, 3)
                 base_bor = 8.0 + np.random.uniform(-2, 2)
                 note = "Introducción y objetivos de la sesión"
             elif 5.0 < mins <= 10.0:
-                # Basic concepts
                 base_foc = 76.0 + np.random.uniform(-3, 3)
                 base_ovr = 16.0 + np.random.uniform(-2, 4)
                 base_bor = 8.0 + np.random.uniform(-2, 2)
                 note = "Exposición de conceptos previos"
             elif 10.0 < mins <= 16.0:
-                # Critical Overload Event: Math Formula Explanation (Peak at 12:30)
-                # Distance from 12.5 min
                 dist = abs(mins - 12.5)
-                # Bell curve centered at 12:30 reaching 80% overload
                 spike = max(0.0, 1.0 - (dist / 2.5))
                 base_ovr = 30.0 + spike * 50.0 + np.random.uniform(-2, 2)
                 base_ovr = min(84.0, max(25.0, base_ovr))
@@ -102,13 +83,11 @@ class PedagogicalAnalyticsEngine:
                 base_foc = max(10.0, 100.0 - base_ovr - base_bor)
                 note = "Explicación de fórmula matemática compleja" if dist < 1.0 else "Desarrollo algebraico"
             elif 16.0 < mins <= 23.0:
-                # Guided practical exercise
                 base_foc = 72.0 + np.random.uniform(-3, 4)
                 base_ovr = 20.0 + np.random.uniform(-3, 3)
                 base_bor = 8.0 + np.random.uniform(-2, 2)
                 note = "Resolución de ejercicio práctico aplicado"
             elif 23.0 < mins <= 32.0:
-                # Critical Boredom Event: Heavy Theory Monologue (Peak at 28:00)
                 dist = abs(mins - 28.0)
                 spike = max(0.0, 1.0 - (dist / 3.0))
                 base_bor = 20.0 + spike * 50.0 + np.random.uniform(-2, 3)
@@ -117,13 +96,11 @@ class PedagogicalAnalyticsEngine:
                 base_foc = max(15.0, 100.0 - base_bor - base_ovr)
                 note = "Teoría complementaria sin interacción" if dist < 1.2 else "Lectura de diapositivas"
             else:
-                # Final Q&A & Wrap-up
                 base_foc = 75.0 + np.random.uniform(-3, 3)
                 base_ovr = 12.0 + np.random.uniform(-2, 3)
                 base_bor = 13.0 + np.random.uniform(-2, 2)
                 note = "Preguntas de cierre y síntesis"
 
-            # Normalize to sum to 100%
             total = base_foc + base_ovr + base_bor
             foc_pct = round((base_foc / total) * 100.0, 1)
             ovr_pct = round((base_ovr / total) * 100.0, 1)
@@ -155,7 +132,6 @@ class PedagogicalAnalyticsEngine:
         duration_minutes: float,
         slices: List[ClassTemporalSlice],
     ) -> ClassPedagogicalReport:
-        """Processes time slices to extract critical pedagogical milestones and teacher feedback."""
         avg_foc = round(float(np.mean([s.focused_pct for s in slices])), 1)
         avg_ovr = round(float(np.mean([s.overload_pct for s in slices])), 1)
         avg_bor = round(float(np.mean([s.boredom_pct for s in slices])), 1)
@@ -166,7 +142,6 @@ class PedagogicalAnalyticsEngine:
 
         milestones: List[CriticalMilestone] = []
 
-        # Find peak overload slice
         peak_ovr_slice = max(slices, key=lambda s: s.overload_pct)
         if peak_ovr_slice.overload_pct >= 55.0:
             milestones.append(
@@ -188,7 +163,6 @@ class PedagogicalAnalyticsEngine:
                 )
             )
 
-        # Find peak boredom slice
         peak_bor_slice = max(slices, key=lambda s: s.boredom_pct)
         if peak_bor_slice.boredom_pct >= 50.0:
             milestones.append(
@@ -210,7 +184,6 @@ class PedagogicalAnalyticsEngine:
                 )
             )
 
-        # Build executive pedagogical summary narrative
         ms_narratives = " ".join([m.narrative for m in milestones])
         executive_summary = (
             f"Análisis pedagógico de la clase '{class_title}' con grupo piloto de {num_students} estudiantes. "
@@ -238,7 +211,6 @@ class PedagogicalAnalyticsEngine:
         output_dir: str = "reportes_cognitrack",
         filename: Optional[str] = None,
     ) -> Path:
-        """Exports full teacher analytics report and chronological class timeline to CSV (utf-8-sig)."""
         out_path = Path(output_dir)
         out_path.mkdir(parents=True, exist_ok=True)
 
@@ -251,7 +223,6 @@ class PedagogicalAnalyticsEngine:
         with open(target_file, mode="w", newline="", encoding="utf-8-sig") as f:
             writer = csv.writer(f)
 
-            # Executive Header Block
             writer.writerow(["# =============================================================================="])
             writer.writerow(["# COGNITRACK - INFORME DE ANALÍTICA Y MEJORA PEDAGÓGICA PARA DOCENTES"])
             writer.writerow(["# =============================================================================="])
@@ -273,7 +244,6 @@ class PedagogicalAnalyticsEngine:
             writer.writerow(["# =============================================================================="])
             writer.writerow([])
 
-            # Table Header
             writer.writerow([
                 "Minuto_Clase",
                 "Segundo_Absoluto",
@@ -284,7 +254,6 @@ class PedagogicalAnalyticsEngine:
                 "Fase_Actividad_Pedagogica",
             ])
 
-            # Rows
             for s in report.temporal_slices:
                 writer.writerow([
                     s.time_str,

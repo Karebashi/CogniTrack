@@ -1,7 +1,4 @@
-"""Core data models, dataclasses, and domain enumerations for CogniTrack.
-Provides strongly-typed schemas for raw biometric telemetry, normalized metrics,
-temporal window features, and inferred cognitive states.
-"""
+"""Data models and domain enumerations for CogniTrack."""
 
 from dataclasses import dataclass, field
 from enum import Enum
@@ -9,7 +6,6 @@ from typing import Dict, List, Optional
 
 
 class CognitiveState(str, Enum):
-    """Primary cognitive states identified by CogniTrack inference engine."""
     FOCUSED = "focused"
     COGNITIVE_OVERLOAD = "cognitive_overload"
     BOREDOM_DISTRACTION = "boredom_distraction"
@@ -18,7 +14,6 @@ class CognitiveState(str, Enum):
 
     @property
     def label_es(self) -> str:
-        """User-facing Spanish localized label."""
         labels = {
             CognitiveState.FOCUSED: "Concentrado",
             CognitiveState.COGNITIVE_OVERLOAD: "Sobrecarga Cognitiva",
@@ -31,19 +26,16 @@ class CognitiveState(str, Enum):
 
 @dataclass(frozen=True)
 class HeadPose:
-    """3D Head rotation angles in degrees (Pitch, Yaw, Roll)."""
-    pitch: float = 0.0  # Positive: Up, Negative: Down
-    yaw: float = 0.0    # Positive: Right, Negative: Left
-    roll: float = 0.0   # Positive: Tilt Right, Negative: Tilt Left
+    pitch: float = 0.0
+    yaw: float = 0.0
+    roll: float = 0.0
 
     def is_aligned(self) -> bool:
-        """Returns True if the head is roughly oriented towards the screen."""
         return abs(self.yaw) <= 22.0 and -18.0 <= self.pitch <= 20.0
 
 
 @dataclass(frozen=True)
 class RawFrameFeatures:
-    """Instantaneous biometric features extracted from a single video frame."""
     timestamp: float
     ear_left: float = 0.0
     ear_right: float = 0.0
@@ -51,13 +43,12 @@ class RawFrameFeatures:
     mar: float = 0.0
     au4_ratio: float = 0.0
     head_pose: HeadPose = field(default_factory=HeadPose)
-    gaze_ratio: float = 0.5  # 0.0 (left) to 1.0 (right), 0.5 center
+    gaze_ratio: float = 0.5
     face_detected: bool = True
 
 
 @dataclass
 class BaselineProfile:
-    """Individual baseline profile computed during initial calibration period."""
     is_valid: bool = False
     ear_mean: float = 0.28
     ear_std: float = 0.03
@@ -78,7 +69,6 @@ class BaselineProfile:
 
 @dataclass(frozen=True)
 class NormalizedFrameFeatures:
-    """Normalized metrics scaled relative to the individual's baseline profile."""
     timestamp: float
     ear_z: float = 0.0
     mar_z: float = 0.0
@@ -90,12 +80,11 @@ class NormalizedFrameFeatures:
     is_mouth_open: bool = False
     is_brow_furrowed: bool = False
     is_looking_away: bool = False
-    is_note_taking: bool = False  # Focused writing/reading posture on desk/notebook
+    is_note_taking: bool = False
 
 
 @dataclass
 class WindowFeatures:
-    """Aggregated temporal statistics calculated over a sliding window (15-30s)."""
     window_duration_sec: float = 15.0
     samples_count: int = 0
     blink_rate_bpm: float = 0.0
@@ -114,7 +103,6 @@ class WindowFeatures:
 
 @dataclass
 class CognitiveStateResult:
-    """Output prediction produced by the cognitive inference engine."""
     state: CognitiveState
     confidence: float
     state_probabilities: Dict[str, float] = field(default_factory=dict)
