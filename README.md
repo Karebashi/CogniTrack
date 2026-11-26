@@ -17,7 +17,6 @@
 
 <p>
   <a href="#descripción-y-contexto">Descripción</a> •
-  <a href="#vista-previa-visual">Vista Previa</a> •
   <a href="#instalación-y-uso">Instalación</a> •
   <a href="#estructura-del-proyecto">Estructura</a> •
   <a href="#características-y-resultados-clave">Resultados</a>
@@ -38,43 +37,6 @@ El sistema resuelve dos necesidades concretas en el aprendizaje virtual:
 
 > [!IMPORTANT]
 > **Valor diferencial del pipeline:** CogniTrack calibra una línea base individual de 15 segundos usando **Mediana y MAD** (resistente a parpadeos y valores atípicos), diferencia entre **tomar apuntes en el escritorio** y distraerse mirando fuera de pantalla, y emplea acumuladores **Leaky Bucket** con histéresis para evitar falsas alarmas por gestos momentáneos.
-
----
-
-## Vista Previa Visual
-
-Actualmente el repositorio no incluye capturas de pantalla ni gráficos estáticos en una carpeta `assets/`. Para enriquecer la portada en GitHub, puedes guardar capturas reales de la aplicación en `assets/` y descomentar la siguiente tabla:
-
-> Capturas recomendadas:
-> - `assets/dashboard_principal.png`: ventana principal de `gui_main.py` mostrando el video con la malla facial, métricas en tiempo real y modo de privacidad.
-> - `assets/cognipause_alerta.png`: diálogo modal **CogniPause** (respiración 4-7-8) o **CogniReactivation** tras disparar un interceptor.
-> - `assets/analitica_docente.png`: panel **Analítica y Mejora Pedagógica para Docentes** con los hitos críticos de la cohorte.
-
-<!--
-<div align="center">
-  <table>
-    <tr>
-      <td align="center">
-        <img src="assets/dashboard_principal.png" alt="Dashboard principal de CogniTrack" width="420" />
-        <br />
-        <sub><b>Dashboard en Tiempo Real (GUI)</b></sub>
-      </td>
-      <td align="center">
-        <img src="assets/cognipause_alerta.png" alt="Asistente CogniPause 4-7-8" width="420" />
-        <br />
-        <sub><b>Auto-pausa CogniPause (Respiración 4-7-8)</b></sub>
-      </td>
-    </tr>
-    <tr>
-      <td colspan="2" align="center">
-        <img src="assets/analitica_docente.png" alt="Analítica pedagógica para docentes" width="640" />
-        <br />
-        <sub><b>Panel de Analítica Pedagógica por Cohorte</b></sub>
-      </td>
-    </tr>
-  </table>
-</div>
--->
 
 ---
 
